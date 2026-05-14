@@ -1,0 +1,4024 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <style>
+    /* ==============================
+       1. Theme Tokens / 全域色彩
+       ============================== */
+    :root {
+      --pet-green: #78be20;
+      --pet-green-soft: #edf8df;
+      --pet-dark: #123f2e;
+      --pet-orange: #f58220;
+      --pet-yellow: #ffd941;
+      --pet-paper: #fffdf6;
+      --pet-line: #d9ead0;
+      --pet-text: #213227;
+      --pet-muted: #6a7a70;
+      --danger: #d63b28;
+      --shadow: 0 16px 40px rgba(18, 63, 46, 0.14);
+      --shadow-soft: 0 8px 24px rgba(18, 63, 46, 0.09);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 10px;
+    }
+
+    /* ==============================
+       2. Base Layout / 基礎版面
+       ============================== */
+
+    * { box-sizing: border-box; }
+
+    html {
+      width: 100%;
+      min-height: 100%;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", Arial, sans-serif;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      color: var(--pet-text);
+      background:
+        radial-gradient(circle at 8% 10%, rgba(255, 217, 65, 0.45) 0 90px, transparent 92px),
+        radial-gradient(circle at 92% 8%, rgba(120, 190, 32, 0.34) 0 150px, transparent 154px),
+        radial-gradient(circle at 15% 92%, rgba(245, 130, 32, 0.16) 0 150px, transparent 154px),
+        linear-gradient(135deg, #fffdf6 0%, #f4faeb 42%, #fff8e8 100%);
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.55;
+      border-radius: 999px;
+    }
+
+    body::before {
+      width: 360px;
+      height: 180px;
+      right: -120px;
+      bottom: 80px;
+      background: rgba(120, 190, 32, 0.18);
+      transform: rotate(-18deg);
+    }
+
+    body::after {
+      width: 260px;
+      height: 260px;
+      left: -120px;
+      top: 38%;
+      background: rgba(255, 217, 65, 0.18);
+    }
+
+    button,
+    input,
+    textarea {
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    button { cursor: pointer; }
+
+    .page-shell {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    body.mode-login .page-shell,
+    body.mode-menu .page-shell {
+      min-height: calc(100vh - 40px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.mode-menu.menu-long-list .page-shell {
+      min-height: auto;
+      display: block;
+      padding-top: 20px;
+      padding-bottom: 20px;
+    }
+
+    body.mode-app .page-shell {
+      display: block;
+      min-height: auto;
+    }
+
+    /* ==============================
+       3. Cards / 登入、選單、內容卡片
+       ============================== */
+
+    .card {
+      width: 100%;
+      max-width: 1150px;
+      margin: 0 auto 20px;
+      padding: 26px;
+      background: rgba(255, 253, 246, 0.96);
+      border: 1px solid rgba(120, 190, 32, 0.22);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .login-card,
+    .menu-card {
+      position: relative;
+      width: min(100%, 380px);
+      max-width: 380px;
+      margin: 0 auto;
+      text-align: center;
+      border: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(255, 248, 232, 0.98)), var(--pet-paper);
+    }
+
+    .menu-card {
+      width: min(100%, 720px);
+      max-width: 720px;
+      text-align: left;
+    }
+
+    .login-card::before,
+    .menu-card::before,
+    body.mode-app .card::before {
+      content: "";
+      display: block;
+      height: 12px;
+      margin: -26px -26px 20px;
+      background: linear-gradient(90deg, var(--pet-green), var(--pet-yellow), var(--pet-orange));
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--pet-green-soft);
+      color: var(--pet-dark);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-mark::before {
+      content: "●";
+      color: var(--pet-green);
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    h2,
+    h3 {
+      color: var(--pet-dark);
+      margin-top: 0;
+      letter-spacing: 0.03em;
+    }
+
+    h2 {
+      margin-bottom: 18px;
+      font-size: 26px;
+      font-weight: 900;
+    }
+
+    h3 {
+      margin-bottom: 8px;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .login-subtitle,
+    .menu-subtitle {
+      margin: 0 0 22px;
+      color: var(--pet-muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    /* ==============================
+       4. Form & Tables / 表單與表格
+       ============================== */
+
+    .form-row {
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .form-row label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--pet-dark);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 14px;
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: separate;
+      border-spacing: 0;
+      border: 1px solid var(--pet-line);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      font-size: 13px;
+      background: #fff;
+    }
+
+    .basic-table { min-width: 720px; }
+    .bonus-table { min-width: 760px; }
+    .summary-table {
+      min-width: 760px;
+      margin-top: 30px;
+      border: 2px solid var(--pet-green);
+    }
+
+    td {
+      border-right: 1px solid var(--pet-line);
+      border-bottom: 1px solid var(--pet-line);
+      padding: 9px;
+      text-align: center;
+      vertical-align: middle;
+      word-break: break-word;
+      background: rgba(255, 255, 255, 0.95);
+    }
+
+    tr:last-child td { border-bottom: 0; }
+    td:last-child { border-right: 0; }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-width: 180px;
+      height: 58px;
+      padding: 8px 10px;
+      resize: vertical;
+      line-height: 1.55;
+      color: var(--pet-text);
+      background: #fffef9;
+      border: 1px solid #cfe3c5;
+      border-radius: var(--radius-sm);
+      outline: none;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      max-width: none;
+      padding: 11px 12px;
+      color: var(--pet-text);
+      background: #fffef9;
+      border: 1px solid #cfe3c5;
+      border-radius: var(--radius-sm);
+      outline: none;
+    }
+
+    input[type="number"] {
+      width: 74px;
+      max-width: 100%;
+      padding: 7px 5px;
+      text-align: center;
+      font-weight: 900;
+      color: var(--pet-dark);
+      background: #fffef9;
+      border: 1px solid #cfe3c5;
+      border-radius: var(--radius-sm);
+      outline: none;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--pet-green);
+      box-shadow: 0 0 0 4px rgba(120, 190, 32, 0.14);
+      background: #fff;
+    }
+
+    input:disabled,
+    textarea:disabled,
+    .read-only {
+      background-color: #f2f5ed;
+      color: #6b746c;
+      opacity: 1;
+    }
+
+    .bg-blue {
+      width: 100px;
+      background: var(--pet-green-soft);
+      color: var(--pet-dark);
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    /* ==============================
+       5. Appraisal Blocks / 考核區塊
+       ============================== */
+
+    .section-title {
+      position: relative;
+      color: #fff;
+      padding: 12px 16px;
+      margin-top: 26px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      background: linear-gradient(90deg, var(--pet-dark), #1f7041 58%, var(--pet-green));
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .total-row td {
+      background-color: #fff4c4;
+      color: var(--pet-dark);
+      font-weight: 900;
+    }
+
+    .sign-box {
+      font-size: 11px;
+      color: var(--pet-muted);
+      margin-top: 4px;
+    }
+
+    .lock-notice {
+      margin: 0 0 14px;
+      padding: 12px 14px;
+      border: 1px solid rgba(245, 130, 32, 0.35);
+      border-left: 6px solid var(--pet-orange);
+      border-radius: var(--radius-md);
+      background: #fff4df;
+      color: var(--pet-dark);
+      font-weight: 800;
+      line-height: 1.55;
+    }
+
+    .btn-submit,
+    .login-button {
+      width: 100%;
+      margin-top: 16px;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--pet-orange), #ff9d2f);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      box-shadow: 0 10px 20px rgba(245, 130, 32, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-secondary {
+      margin-bottom: 0;
+      padding: 9px 14px;
+      border: 1px solid var(--pet-line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--pet-dark);
+      font-weight: 800;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .app-topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .return-actions-top {
+      display: flex;
+      justify-content: flex-end;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .btn-return-top {
+      padding: 9px 15px;
+      border: 1px solid rgba(245, 130, 32, 0.42);
+      border-radius: 999px;
+      background: #fff8ee;
+      color: #b85f00;
+      font-weight: 900;
+      box-shadow: var(--shadow-soft);
+      white-space: nowrap;
+    }
+
+    .btn-return-top:hover {
+      background: #fff0d8;
+    }
+
+    .menu-item {
+      position: relative;
+      padding: 16px 38px 16px 18px;
+      border: 1px solid var(--pet-line);
+      margin-bottom: 12px;
+      cursor: pointer;
+      border-radius: var(--radius-md);
+      background: #fffef9;
+      box-shadow: 0 4px 12px rgba(18, 63, 46, 0.06);
+      word-break: break-word;
+    }
+
+    .menu-item::after {
+      content: "›";
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      color: var(--pet-orange);
+      font-size: 24px;
+      font-weight: 900;
+      transform: translateY(-50%);
+    }
+
+    .menu-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 8px 0 14px;
+      flex-wrap: wrap;
+    }
+
+    .menu-toolbar-title {
+      margin: 0;
+      color: var(--pet-muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .btn-refresh {
+      padding: 8px 12px;
+      border: 1px solid var(--pet-line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--pet-dark);
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 8px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1.2;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .status-badge.status-not-started {
+      background: #edf0eb;
+      color: #6a7a70;
+    }
+
+    .status-badge.status-self-done {
+      background: #fff8d8;
+      color: #856200;
+    }
+
+    .status-badge.status-m1-done {
+      background: #fff4df;
+      color: #b85f00;
+    }
+
+    .status-badge.status-m2-done {
+      background: #edf8df;
+      color: #1f7041;
+    }
+
+    .status-badge.status-final-done {
+      background: var(--pet-green-soft);
+      color: var(--pet-dark);
+      border: 1px solid rgba(120, 190, 32, 0.35);
+    }
+
+    .hint-scroll {
+      display: none;
+      margin: 6px 0 8px;
+      color: var(--pet-muted);
+      font-size: 12px;
+    }
+
+
+
+    .auto-score-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 76px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--pet-green-soft);
+      color: var(--pet-dark);
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .auto-score-value {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 68px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #fff4c4;
+      color: var(--pet-dark);
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .auto-score-note {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #fff8d8;
+      color: var(--pet-muted);
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .hidden-score-input {
+      display: none !important;
+    }
+
+    .summary-score {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 72px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #fff8d8;
+      color: var(--pet-dark);
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .final-decision-card {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .final-choice {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--pet-line);
+      border-radius: 14px;
+      background: #fffef9;
+      color: var(--pet-dark);
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .final-choice input {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+    }
+
+    .final-choice.is-selected {
+      border-color: var(--pet-green);
+      background: var(--pet-green-soft);
+      box-shadow: 0 0 0 3px rgba(120, 190, 32, 0.12);
+    }
+
+    .final-choice.is-fail-selected {
+      border-color: rgba(214, 59, 40, 0.45);
+      background: #fff1ed;
+      color: var(--danger);
+    }
+
+    .final-signature-panel {
+      grid-column: 1 / -1;
+      margin-top: 2px;
+      padding: 11px 12px;
+      border: 1px solid rgba(120, 190, 32, 0.25);
+      border-radius: 14px;
+      background: #fff8d8;
+      color: var(--pet-dark);
+    }
+
+    .final-signature-title {
+      margin-bottom: 6px;
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+
+    .final-signature-name {
+      margin-bottom: 8px;
+      color: var(--danger);
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1.35;
+    }
+
+    .final-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      color: var(--pet-muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .return-actions {
+      margin: 16px 0 4px;
+      padding: 14px;
+      border: 1px solid rgba(245, 130, 32, 0.28);
+      border-radius: var(--radius-md);
+      background: #fffaf0;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .return-actions-title {
+      margin: 0 0 10px;
+      color: var(--pet-dark);
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1.5;
+    }
+
+    .btn-return {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid rgba(245, 130, 32, 0.38);
+      border-radius: 999px;
+      background: #fff;
+      color: #b85f00;
+      font-weight: 900;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .btn-return:hover {
+      background: #fff4df;
+    }
+
+    /* ==============================
+       6. Responsive / 手機與平板
+       ============================== */
+
+    @media (max-width: 900px) {
+      body { padding: 14px; }
+      .card { padding: 20px; }
+      .login-card::before,
+      .menu-card::before,
+      body.mode-app .card::before { margin: -20px -20px 18px; }
+      table { font-size: 12px; }
+      td { padding: 8px; }
+      .hint-scroll { display: block; }
+    }
+
+    @media (max-width: 700px) {
+      body { padding: 10px; }
+      body.mode-login .page-shell,
+      body.mode-menu .page-shell { min-height: calc(100vh - 20px); }
+      body.mode-menu.menu-long-list .page-shell { min-height: auto; display: block; padding-top: 10px; padding-bottom: 10px; }
+      .card { padding: 15px; border-radius: 20px; }
+      .login-card, .menu-card { max-width: 100%; }
+      .login-card::before,
+      .menu-card::before,
+      body.mode-app .card::before { height: 10px; margin: -15px -15px 16px; }
+      h2 { font-size: 23px; }
+      h3 { font-size: 19px; }
+      .table-scroll { overflow: visible; margin-bottom: 14px; }
+      .hint-scroll { display: none; }
+      table.responsive-card { min-width: 0; width: 100%; border: 0; border-radius: 0; background: transparent; }
+      table.responsive-card tr.table-head { display: none; }
+      table.responsive-card tbody,
+      table.responsive-card tr,
+      table.responsive-card td { display: block; width: 100% !important; }
+      table.responsive-card tr { margin-bottom: 14px; border: 1px solid var(--pet-line); border-radius: 18px; background: #fffef9; box-shadow: 0 8px 18px rgba(18, 63, 46, 0.08); overflow: hidden; }
+      table.responsive-card td { border: 0; border-bottom: 1px solid #e8f0e2; padding: 11px 12px 12px; text-align: left !important; background: #fffef9; }
+      table.responsive-card td:last-child { border-bottom: 0; }
+      table.responsive-card td::before { content: attr(data-label); display: inline-flex; margin: 0 0 7px; padding: 4px 9px; border-radius: 999px; color: var(--pet-dark); background: var(--pet-green-soft); font-size: 12px; font-weight: 900; }
+      table.responsive-card td[data-label=""]::before,
+      table.responsive-card td:not([data-label])::before { display: none; }
+      table.responsive-card .bg-blue { width: 100% !important; background: linear-gradient(90deg, var(--pet-green-soft), #fff8d8); }
+      table.responsive-card textarea,
+      table.responsive-card input[type="text"],
+      table.responsive-card input[type="password"],
+      table.responsive-card input[type="number"] { width: 100%; max-width: none; min-width: 0; }
+      table.responsive-card textarea { min-height: 92px; }
+      table.responsive-card input[type="number"] { font-size: 18px; padding: 10px; }
+    }
+
+
+    /* ==============================
+       Formal UI Polish / 正式版文字與版面校準
+       ============================== */
+
+    .brand-mark {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .login-card,
+    .menu-card {
+      padding: 30px 28px 28px;
+    }
+
+    .login-card h2 {
+      margin-bottom: 10px;
+      font-size: 28px;
+      line-height: 1.25;
+      letter-spacing: 0.06em;
+    }
+
+    .menu-card h3 {
+      margin-bottom: 8px;
+      font-size: 24px;
+      line-height: 1.3;
+      letter-spacing: 0.04em;
+    }
+
+    .login-subtitle,
+    .menu-subtitle {
+      margin-bottom: 24px;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .form-row label {
+      margin-bottom: 7px;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      padding: 12px 13px;
+      font-size: 15px;
+    }
+
+    .login-button,
+    .btn-submit {
+      min-height: 48px;
+      font-size: 16px;
+      letter-spacing: 0.05em;
+    }
+
+    .btn-submit {
+      margin-top: 22px;
+    }
+
+    .btn-secondary,
+    .btn-refresh,
+    .btn-return-top,
+    .btn-return {
+      font-size: 13px;
+      letter-spacing: 0.03em;
+    }
+
+    .menu-item {
+      padding: 17px 42px 17px 18px;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .status-badge {
+      margin-left: 10px;
+      font-size: 12px;
+    }
+
+    .table-section-heading {
+      background: #edf8df !important;
+      color: #123f2e !important;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-align: left;
+    }
+
+    .section-title {
+      padding: 13px 18px;
+      font-size: 16px;
+      line-height: 1.45;
+      letter-spacing: 0.04em;
+    }
+
+    td {
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .bg-blue {
+      font-size: 13px;
+      letter-spacing: 0.03em;
+    }
+
+    textarea {
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    input[type="number"] {
+      font-size: 14px;
+    }
+
+    .summary-score {
+      min-width: 78px;
+      font-size: 17px;
+    }
+
+    .final-choice {
+      font-size: 14px;
+    }
+
+    .final-signature-title {
+      font-size: 12px;
+      letter-spacing: 0.06em;
+    }
+
+    .final-signature-name {
+      font-size: 14px;
+    }
+
+    .final-meta-grid {
+      font-size: 12px;
+    }
+
+    @media (max-width: 700px) {
+      .login-card,
+      .menu-card {
+        padding: 24px 18px 22px;
+      }
+
+      .login-card h2 {
+        font-size: 25px;
+      }
+
+      .menu-card h3 {
+        font-size: 22px;
+      }
+
+      .login-subtitle,
+      .menu-subtitle {
+        font-size: 14px;
+      }
+
+      .menu-item {
+        padding: 15px 40px 15px 15px;
+        font-size: 14px;
+      }
+
+      .section-title {
+        font-size: 15px;
+        padding: 12px 14px;
+      }
+
+      table.responsive-card td {
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      table.responsive-card td::before {
+        margin-bottom: 8px;
+        font-size: 12px;
+      }
+
+      table.responsive-card textarea {
+        font-size: 14px;
+        min-height: 96px;
+      }
+
+      .summary-score {
+        font-size: 18px;
+      }
+
+      .final-decision-card {
+        grid-template-columns: 1fr;
+      }
+
+      .final-meta-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+
+    /* ==============================
+       Appraisal Type Hint / 考核表類型提示
+       ============================== */
+
+    .return-actions-top {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 280px;
+      flex-wrap: wrap;
+    }
+
+    .appraisal-type-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 38px;
+      padding: 7px 12px;
+      border: 1px solid rgba(120, 190, 32, 0.32);
+      border-radius: 999px;
+      background: #edf8df;
+      color: var(--pet-dark);
+      box-shadow: var(--shadow-soft);
+      white-space: nowrap;
+    }
+
+    .appraisal-type-label {
+      color: var(--pet-muted);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+
+    .appraisal-type-value {
+      color: var(--pet-dark);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+    }
+
+    @media (max-width: 700px) {
+      .app-topbar {
+        align-items: stretch;
+      }
+
+      .return-actions-top {
+        justify-content: flex-start;
+        width: 100%;
+        min-width: 0;
+      }
+
+      .appraisal-type-hint {
+        width: 100%;
+        justify-content: space-between;
+        border-radius: 16px;
+        white-space: normal;
+      }
+
+      .btn-return-top {
+        width: 100%;
+      }
+    }
+
+
+    /* ==============================
+       WonderPet-inspired Final Polish / 正式上線整體美術優化
+       參考：明亮品牌色、圓角卡片、柔和層次、親和但正式的人資系統語氣
+       ============================== */
+
+    :root {
+      --pet-green: #78be20;
+      --pet-green-deep: #2f7d32;
+      --pet-green-soft: #eef9df;
+      --pet-green-pale: #f6fbef;
+      --pet-dark: #123f2e;
+      --pet-orange: #f58220;
+      --pet-orange-soft: #fff3e4;
+      --pet-yellow: #ffd941;
+      --pet-yellow-soft: #fff8d8;
+      --pet-paper: #fffdf7;
+      --pet-card: rgba(255, 255, 255, 0.94);
+      --pet-line: #dbead2;
+      --pet-line-strong: #bddda8;
+      --pet-text: #203428;
+      --pet-muted: #66766b;
+      --danger: #d63b28;
+      --shadow: 0 18px 48px rgba(18, 63, 46, 0.13);
+      --shadow-soft: 0 10px 26px rgba(18, 63, 46, 0.08);
+      --shadow-button: 0 10px 22px rgba(245, 130, 32, 0.25);
+      --radius-xl: 30px;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+    }
+
+    body {
+      color: var(--pet-text);
+      background:
+        radial-gradient(circle at 9% 8%, rgba(255, 217, 65, 0.40) 0 88px, transparent 90px),
+        radial-gradient(circle at 90% 9%, rgba(120, 190, 32, 0.28) 0 150px, transparent 152px),
+        radial-gradient(circle at 18% 92%, rgba(245, 130, 32, 0.14) 0 170px, transparent 174px),
+        linear-gradient(135deg, #fffdf7 0%, #f5fbed 44%, #fff7e5 100%);
+    }
+
+    body::before {
+      width: 420px;
+      height: 210px;
+      right: -155px;
+      bottom: 72px;
+      background: rgba(120, 190, 32, 0.17);
+      filter: blur(0.2px);
+    }
+
+    body::after {
+      width: 300px;
+      height: 300px;
+      left: -145px;
+      top: 36%;
+      background: rgba(255, 217, 65, 0.18);
+    }
+
+    .card {
+      max-width: 1180px;
+      border: 1px solid rgba(120, 190, 32, 0.25);
+      background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(255,253,247,0.98));
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+    }
+
+    .login-card,
+    .menu-card {
+      border: 1px solid rgba(120, 190, 32, 0.24);
+      background:
+        radial-gradient(circle at 88% 14%, rgba(255, 217, 65, 0.26) 0 54px, transparent 56px),
+        radial-gradient(circle at 8% 88%, rgba(120, 190, 32, 0.16) 0 70px, transparent 72px),
+        linear-gradient(180deg, rgba(255,255,255,0.97), rgba(255,253,247,0.98));
+    }
+
+    .login-card {
+      max-width: 420px;
+      padding: 34px 32px 32px;
+    }
+
+    .menu-card {
+      max-width: 780px;
+      padding: 32px;
+    }
+
+    .login-card::before,
+    .menu-card::before,
+    body.mode-app .card::before {
+      height: 10px;
+      background: linear-gradient(90deg, var(--pet-green) 0%, var(--pet-yellow) 50%, var(--pet-orange) 100%);
+    }
+
+    .brand-mark {
+      margin-bottom: 14px;
+      padding: 8px 15px;
+      border: 1px solid rgba(120, 190, 32, 0.24);
+      background: rgba(238, 249, 223, 0.92);
+      color: var(--pet-dark);
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1.25;
+      letter-spacing: 0.06em;
+      text-transform: none;
+    }
+
+    .brand-mark::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--pet-green);
+      box-shadow: 11px 0 0 var(--pet-yellow), 22px 0 0 var(--pet-orange);
+      margin-right: 22px;
+      flex: 0 0 auto;
+    }
+
+    .login-card h2,
+    .menu-card h3 {
+      color: var(--pet-dark);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+    }
+
+    .login-card h2 {
+      margin-bottom: 10px;
+      font-size: 30px;
+    }
+
+    .menu-card h3 {
+      margin-bottom: 8px;
+      font-size: 25px;
+    }
+
+    .login-subtitle,
+    .menu-subtitle {
+      color: var(--pet-muted);
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    .form-row {
+      margin-bottom: 14px;
+    }
+
+    .form-row label {
+      color: var(--pet-dark);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    textarea {
+      border: 1px solid #cfe5c3;
+      background: #fffef9;
+      border-radius: 14px;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      min-height: 45px;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--pet-green);
+      box-shadow: 0 0 0 4px rgba(120, 190, 32, 0.16);
+      background: #fff;
+    }
+
+    .login-button,
+    .btn-submit {
+      min-height: 50px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--pet-orange), #ffa238);
+      box-shadow: var(--shadow-button);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+
+    .login-button:hover,
+    .btn-submit:hover,
+    .btn-secondary:hover,
+    .btn-refresh:hover,
+    .btn-return-top:hover,
+    .btn-return:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.01);
+    }
+
+    .login-button:active,
+    .btn-submit:active,
+    .btn-secondary:active,
+    .btn-refresh:active,
+    .btn-return-top:active,
+    .btn-return:active {
+      transform: translateY(0);
+    }
+
+    .menu-toolbar {
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: rgba(238, 249, 223, 0.68);
+      border: 1px solid rgba(120, 190, 32, 0.18);
+    }
+
+    .menu-toolbar-title {
+      color: var(--pet-dark);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+
+    .menu-item {
+      border-color: rgba(120, 190, 32, 0.24);
+      background: #fffef9;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(18, 63, 46, 0.07);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+
+    .menu-item:hover {
+      transform: translateY(-1px);
+      border-color: rgba(120, 190, 32, 0.42);
+      box-shadow: 0 12px 26px rgba(18, 63, 46, 0.10);
+    }
+
+    .status-badge {
+      padding: 5px 10px;
+      border: 1px solid transparent;
+      letter-spacing: 0.02em;
+    }
+
+    .status-badge.status-final-done,
+    .status-badge.status-m2-done {
+      border-color: rgba(120, 190, 32, 0.28);
+    }
+
+    .app-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      margin: -6px -2px 18px;
+      padding: 8px 0 12px;
+      background: linear-gradient(180deg, rgba(255,253,247,0.98), rgba(255,253,247,0.82));
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-secondary,
+    .btn-refresh,
+    .btn-return-top,
+    .btn-return {
+      min-height: 38px;
+      border-radius: 999px;
+      border-color: rgba(120, 190, 32, 0.26);
+      background: #fff;
+      color: var(--pet-dark);
+      font-weight: 900;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    }
+
+    .btn-return-top,
+    .btn-return {
+      border-color: rgba(245, 130, 32, 0.36);
+      background: var(--pet-orange-soft);
+      color: #a95300;
+    }
+
+    .appraisal-type-hint {
+      min-height: 38px;
+      border-color: rgba(120, 190, 32, 0.34);
+      background: linear-gradient(90deg, #eef9df, #fff8d8);
+    }
+
+    .appraisal-type-label {
+      color: var(--pet-muted);
+    }
+
+    .appraisal-type-value {
+      color: var(--pet-dark);
+    }
+
+    .table-scroll {
+      border-radius: 20px;
+    }
+
+    table {
+      border-color: var(--pet-line);
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 4px 12px rgba(18, 63, 46, 0.035);
+    }
+
+    td {
+      border-color: #e4efdc;
+      padding: 10px;
+      line-height: 1.6;
+    }
+
+    .table-section-heading {
+      padding: 12px 14px !important;
+      background: linear-gradient(90deg, #eef9df, #fff8d8) !important;
+      color: var(--pet-dark) !important;
+      font-size: 15px;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid rgba(120, 190, 32, 0.22) !important;
+    }
+
+    .bg-blue {
+      background: #eef9df;
+      color: var(--pet-dark);
+      font-weight: 900;
+    }
+
+    .section-title {
+      margin-top: 28px;
+      padding: 14px 18px;
+      border-radius: 20px 20px 0 0;
+      background: linear-gradient(90deg, var(--pet-dark), var(--pet-green-deep) 58%, var(--pet-green));
+      box-shadow: 0 10px 22px rgba(18, 63, 46, 0.12);
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    textarea {
+      min-height: 64px;
+      color: var(--pet-text);
+    }
+
+    input[type="number"] {
+      min-height: 34px;
+      font-weight: 900;
+    }
+
+    input:disabled,
+    textarea:disabled,
+    .read-only {
+      background: #f4f7ef;
+      color: #66726a;
+      border-color: #dfe9d8;
+    }
+
+    .auto-score-badge,
+    .auto-score-value,
+    .summary-score {
+      border: 1px solid rgba(120, 190, 32, 0.18);
+      box-shadow: 0 3px 10px rgba(18, 63, 46, 0.04);
+    }
+
+    .summary-table {
+      border-color: rgba(120, 190, 32, 0.55);
+    }
+
+    .final-decision-card {
+      gap: 10px;
+    }
+
+    .final-choice {
+      border-radius: 16px;
+      border-color: rgba(120, 190, 32, 0.24);
+      transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .final-choice.is-selected {
+      background: #eef9df;
+    }
+
+    .final-signature-panel,
+    .lock-notice,
+    .return-actions {
+      border-radius: 18px;
+    }
+
+    .lock-notice {
+      background: #fff6e8;
+      border-color: rgba(245, 130, 32, 0.32);
+    }
+
+    @media (max-width: 900px) {
+      body { padding: 14px; }
+      .card { border-radius: 24px; }
+      .app-topbar { top: 0; }
+      td { padding: 9px; }
+    }
+
+    @media (max-width: 700px) {
+      body { padding: 10px; }
+
+      .login-card,
+      .menu-card {
+        padding: 26px 18px 22px;
+        border-radius: 24px;
+      }
+
+      .brand-mark {
+        max-width: 100%;
+        font-size: 11px;
+        white-space: normal;
+      }
+
+      .login-card h2 {
+        font-size: 26px;
+        line-height: 1.25;
+      }
+
+      .menu-card h3 {
+        font-size: 22px;
+      }
+
+      .login-subtitle,
+      .menu-subtitle {
+        font-size: 14px;
+        line-height: 1.7;
+      }
+
+      input[type="text"],
+      input[type="password"] {
+        min-height: 46px;
+        font-size: 16px;
+      }
+
+      .login-button,
+      .btn-submit {
+        min-height: 52px;
+        font-size: 16px;
+      }
+
+      .menu-toolbar {
+        display: grid;
+        grid-template-columns: 1fr;
+        align-items: stretch;
+      }
+
+      .btn-refresh {
+        width: 100%;
+      }
+
+      .menu-item {
+        padding: 15px 38px 15px 15px;
+        border-radius: 18px;
+        font-size: 14px;
+      }
+
+      .app-topbar {
+        position: static;
+        margin: 0 0 16px;
+        padding: 0;
+        background: transparent;
+        backdrop-filter: none;
+      }
+
+      .btn-secondary,
+      .btn-return-top {
+        width: 100%;
+        min-height: 44px;
+      }
+
+      .appraisal-type-hint {
+        min-height: 44px;
+        padding: 10px 12px;
+      }
+
+      table.responsive-card tr {
+        border-radius: 20px;
+        box-shadow: 0 8px 18px rgba(18, 63, 46, 0.08);
+      }
+
+      table.responsive-card td {
+        padding: 12px 13px;
+        font-size: 14px;
+      }
+
+      table.responsive-card td::before {
+        font-size: 12px;
+        letter-spacing: 0.03em;
+      }
+
+      .table-section-heading {
+        text-align: center !important;
+      }
+
+      .section-title {
+        margin-top: 24px;
+        padding: 13px 14px;
+        border-radius: 18px 18px 0 0;
+        font-size: 15px;
+      }
+
+      table.responsive-card textarea {
+        min-height: 104px;
+      }
+
+      table.responsive-card input[type="number"] {
+        min-height: 46px;
+        font-size: 18px;
+      }
+
+      .final-decision-card,
+      .final-meta-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .final-choice {
+        min-height: 46px;
+      }
+    }
+
+
+  
+
+    /* ==============================
+       Portal Dashboard / 年度考核首頁儀表板
+       ============================== */
+
+    body.mode-menu.menu-dashboard .page-shell {
+      min-height: auto;
+      display: block;
+      padding-top: 20px;
+      padding-bottom: 20px;
+    }
+
+    body.mode-menu.menu-dashboard .menu-card {
+      width: min(100%, 1060px);
+      max-width: 1060px;
+      text-align: left;
+    }
+
+    body.mode-menu.menu-dashboard .menu-card > .brand-mark,
+    body.mode-menu.menu-dashboard .menu-card > h3,
+    body.mode-menu.menu-dashboard .menu-card > .menu-subtitle {
+      display: none;
+    }
+
+    .portal-hero {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .portal-kicker {
+      display: inline-flex;
+      align-items: center;
+      margin-bottom: 8px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--pet-green-soft);
+      color: var(--pet-dark);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .portal-hero h3 {
+      margin-bottom: 6px;
+      font-size: 24px;
+      line-height: 1.3;
+    }
+
+    .portal-refresh {
+      width: auto;
+      min-width: 96px;
+      margin-top: 4px;
+    }
+
+    .portal-summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 12px 0 18px;
+    }
+
+    .portal-summary-card {
+      padding: 14px;
+      border: 1px solid rgba(120, 190, 32, 0.24);
+      border-radius: 18px;
+      background: #fffef9;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .portal-summary-card span {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--pet-muted);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+
+    .portal-summary-card strong {
+      display: block;
+      color: var(--pet-dark);
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .portal-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .portal-grid-mixed {
+      grid-template-columns: minmax(280px, 0.72fr) minmax(520px, 1.28fr);
+      align-items: stretch;
+    }
+
+    .portal-grid-self-only {
+      grid-template-columns: minmax(0, 520px);
+      justify-content: center;
+    }
+
+    .portal-grid-manager-only {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .portal-grid-empty {
+      grid-template-columns: minmax(0, 620px);
+      justify-content: center;
+    }
+
+    .portal-grid-self-only .portal-card,
+    .portal-grid-empty .portal-card,
+    .portal-grid-manager-only .manager-panel-card {
+      width: 100%;
+    }
+
+    .portal-grid-manager-only .portal-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+
+    .portal-grid-manager-only .portal-list-row {
+      grid-template-columns: minmax(170px, 1fr) 112px 96px;
+    }
+
+    .portal-grid-manager-only .portal-card h4 {
+      font-size: 20px;
+    }
+
+    .portal-grid-manager-only .portal-card p {
+      max-width: 620px;
+    }
+
+    .portal-subtitle {
+      max-width: 760px;
+      margin-bottom: 0;
+    }
+
+    .portal-greeting {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--pet-dark);
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1.6;
+    }
+
+    .portal-description {
+      display: block;
+      color: var(--pet-muted);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.7;
+    }
+
+    .portal-self-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 2px 0 7px;
+    }
+
+    .portal-self-status .status-badge {
+      margin-left: 0;
+    }
+
+    .portal-self-status-label {
+      color: var(--pet-muted);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1.4;
+    }
+
+    .portal-self-action-wrap {
+      width: min(100%, 520px);
+      margin: 0 auto;
+    }
+
+    .portal-self-main-action {
+      min-height: 52px;
+      font-size: 16px;
+    }
+
+    .portal-user-name {
+      color: var(--pet-dark);
+      font-weight: 900;
+    }
+
+    .portal-card {
+      padding: 18px;
+      border: 1px solid rgba(120, 190, 32, 0.24);
+      border-radius: 22px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.94), rgba(255,253,246,0.98)),
+        var(--pet-paper);
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+
+    .portal-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .portal-card-head .status-badge {
+      margin-left: 0;
+    }
+
+    .portal-card-meta,
+    .portal-count {
+      color: var(--pet-muted);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+
+    .portal-card h4 {
+      margin: 0 0 7px;
+      color: var(--pet-dark);
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+    }
+
+    .portal-card p {
+      margin: 0 0 14px;
+      color: var(--pet-muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .portal-action {
+      width: 100%;
+      padding: 12px 14px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--pet-orange), #ff9d2f);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      box-shadow: 0 10px 20px rgba(245, 130, 32, 0.22);
+    }
+
+    .portal-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .portal-list-row {
+      display: grid;
+      grid-template-columns: minmax(170px, 1fr) 112px 96px;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 12px 12px 14px;
+      border: 1px solid rgba(217, 234, 208, 0.95);
+      border-radius: 16px;
+      background: #fffef9;
+      min-width: 0;
+    }
+
+    .portal-person {
+      min-width: 0;
+    }
+
+    .portal-person strong {
+      display: block;
+      color: var(--pet-dark);
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1.35;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .portal-person span {
+      display: block;
+      margin-top: 4px;
+      color: var(--pet-muted);
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.45;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .portal-list-status {
+      display: flex;
+      justify-content: center;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .portal-list-status .status-badge {
+      width: 112px;
+      max-width: 100%;
+      margin-left: 0;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+
+    .portal-mini-action {
+      width: 96px;
+      justify-self: end;
+      align-self: center;
+      padding: 8px 12px;
+      border: 1px solid rgba(120, 190, 32, 0.3);
+      border-radius: 999px;
+      background: var(--pet-green-soft);
+      color: var(--pet-dark);
+      font-size: 13px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: var(--shadow-soft);
+      text-align: center;
+    }
+
+    .portal-empty {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 16px;
+      background: #f7f5ee;
+      color: var(--pet-muted);
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .portal-empty-state {
+      text-align: left;
+    }
+
+    .portal-empty-state p {
+      margin-bottom: 0;
+    }
+
+    .status-badge.status-returned {
+      background: #fff1ed;
+      color: var(--danger);
+      border: 1px solid rgba(214, 59, 40, 0.22);
+    }
+
+    @media (max-width: 900px) {
+      body.mode-menu.menu-dashboard .menu-card {
+        width: min(100%, 760px);
+      }
+
+      .portal-grid-mixed,
+      .portal-grid-self-only,
+      .portal-grid-manager-only,
+      .portal-grid-empty {
+        grid-template-columns: 1fr;
+      }
+
+      .portal-grid-manager-only .portal-list {
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      }
+
+      .portal-greeting {
+        font-size: 14px;
+      }
+
+      .portal-description {
+        font-size: 13px;
+      }
+
+
+      .portal-self-status {
+        display: flex;
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .portal-self-action-wrap {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 700px) {
+      body.mode-menu.menu-dashboard .page-shell {
+        padding-top: 10px;
+        padding-bottom: 10px;
+      }
+
+      .portal-hero {
+        display: block;
+      }
+
+      .portal-refresh {
+        width: 100%;
+        margin-top: 12px;
+      }
+
+      .portal-summary {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .portal-summary-card {
+        padding: 13px;
+      }
+
+      .portal-summary-card strong {
+        font-size: 24px;
+      }
+
+      .portal-card {
+        padding: 15px;
+        border-radius: 20px;
+      }
+
+      .portal-list-row {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+          "person"
+          "status"
+          "action";
+        align-items: stretch;
+      }
+
+      .portal-list-status {
+        justify-content: flex-start;
+      }
+
+      .portal-list-status .status-badge,
+      .portal-mini-action {
+        width: 100%;
+        justify-self: stretch;
+        text-align: center;
+      }
+
+      .portal-mini-action {
+        padding: 11px 12px;
+      }
+    }
+
+
+    /* ==============================
+       Final Brand Pill Fix / 登入頁品牌膠囊固定版
+       ============================== */
+
+    .brand-mark-login {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: auto;
+      max-width: 100%;
+      min-height: 32px;
+      margin: 0 auto 16px;
+      padding: 5px 12px 5px 7px;
+      border: 1px solid rgba(120, 190, 32, 0.26);
+      border-radius: 999px;
+      background: rgba(238, 249, 223, 0.92);
+      color: var(--pet-dark);
+      line-height: 1;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(18, 63, 46, 0.06);
+      vertical-align: middle;
+    }
+
+    .brand-mark-login::before {
+      content: none !important;
+      display: none !important;
+    }
+
+    .brand-logo-icon {
+      display: block;
+      width: 23px;
+      height: 23px;
+      min-width: 23px;
+      object-fit: contain;
+      flex: 0 0 23px;
+    }
+
+    .brand-slogan {
+      display: block;
+      color: var(--pet-dark);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+
+    body.mode-menu.menu-dashboard .menu-card > .brand-mark,
+    body.mode-menu.menu-dashboard .menu-card > .brand-mark-login {
+      display: none !important;
+    }
+
+    @media (max-width: 700px) {
+      .brand-mark-login {
+        min-height: 30px;
+        padding: 5px 10px 5px 7px;
+        gap: 6px;
+      }
+
+      .brand-logo-icon {
+        width: 21px;
+        height: 21px;
+        min-width: 21px;
+        flex-basis: 21px;
+      }
+
+      .brand-slogan {
+        font-size: 11px;
+        letter-spacing: 0.03em;
+      }
+    }
+
+
+    /* ==============================
+       Portal Final Header Polish / 首頁標題收斂
+       ============================== */
+
+    .portal-hero h3 {
+      margin-top: 0;
+    }
+
+    body.mode-menu.menu-dashboard .portal-hero {
+      align-items: flex-start;
+    }
+
+    body.mode-menu.menu-dashboard .portal-subtitle {
+      margin-top: 0;
+    }
+
+  
+
+    /* ==============================
+       Browser Demo Override / 初評主管展示範本
+       ============================== */
+    .brand-mark-login::before,
+    .brand-mark::before {
+      display: none !important;
+      content: none !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+    }
+
+    .brand-mark-login {
+      gap: 0 !important;
+      padding: 8px 15px !important;
+      white-space: nowrap !important;
+    }
+
+    .demo-mode-note {
+      margin: 0 0 14px;
+      padding: 10px 12px;
+      border: 1px solid rgba(120, 190, 32, 0.24);
+      border-radius: 16px;
+      background: rgba(238, 249, 223, 0.72);
+      color: var(--pet-muted);
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.6;
+      text-align: left;
+    }
+
+    .demo-flow-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 0;
+    }
+
+    .demo-flow-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 30px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(120, 190, 32, 0.24);
+      background: #fffef9;
+      color: var(--pet-dark);
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    @media (max-width: 700px) {
+      .brand-mark-login { white-space: normal !important; }
+      .demo-flow-strip { display: grid; grid-template-columns: 1fr; }
+    }
+
+  </style>
+</head>
+<body class="mode-login">
+  <div class="page-shell">
+    <!-- ==============================
+         Login Section / 登入畫面
+         ============================== -->
+    <div id="loginSection" class="card login-card">
+      <div class="brand-mark brand-mark-login">打造愛寵美好生活</div>
+      <h2>年度考核系統</h2>
+      <p class="login-subtitle">請輸入員編與密碼，進入年度考核流程。</p>
+      <div class="demo-mode-note">瀏覽器展示範本：此頁不連接 Apps Script 或 Google Sheet。預設為「初評主管」路線，資料會在前端假資料中模擬自評、初評、複評流程。</div>
+      <div class="form-row"><label for="empId">員編</label><input type="text" id="empId" value="M1001" placeholder="請輸入員編" autocomplete="username"></div>
+      <div class="form-row"><label for="pwd">密碼</label><input type="password" id="pwd" value="demo123" placeholder="請輸入密碼" autocomplete="current-password"></div>
+      <button class="login-button" onclick="login()">登入年度考核</button>
+    </div>
+
+    <!-- ==============================
+         Menu Section / 選擇名單
+         ============================== -->
+    <div id="menuSection" class="card menu-card" style="display:none;">
+      <div class="brand-mark">年度考核系統</div>
+      <h3>年度考核</h3>
+      <p class="menu-subtitle">歡迎，<span id="welcomeName"></span>。請選擇要填寫或審核的考核表。</p>
+      <div id="subordinateList"></div>
+    </div>
+
+    <!-- ==============================
+         Appraisal Section / 考核表主畫面
+         ============================== -->
+    <div id="appraisalSection" style="display:none; width:100%;">
+      <div class="card">
+        <div class="app-topbar">
+          <button class="btn-secondary" onclick="backToMenu()">← 返回考核名單</button>
+          <div id="returnActions" class="return-actions-top"></div>
+        </div>
+        <div id="basicInfo"></div>
+        <div id="bonusSection"></div>
+        <div id="formContent"></div>
+        <div id="finalSummary"></div>
+        <button id="submitButton" class="btn-submit" onclick="submitAppraisal()">確認送出並完成電子簽章</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    // ==============================
+    // Browser Demo Data / 純瀏覽器假資料
+    // ==============================
+    (function() {
+      var nowText = '2026/05/13 09:30:00';
+      var demoHeaders = [
+        '員工編號','姓名','職稱','單位','考核單分類',
+        'A1_目標','A1_實際','A1_自評','A1_初評','A1_複評',
+        'A2_目標','A2_實際','A2_自評','A2_初評','A2_複評',
+        'B1_目標','B1_實際','B1_自評','B1_初評','B1_複評',
+        'C1','D1','E1',
+        'Self_Sign','Self_Time','M1_Sign','M1_Time','M2_Sign','M2_Time','Final_Result','bonus_total'
+      ];
+
+      var demoDefinitions = [
+        ['', '門市銷售人員', 'A1', 'A1 銷售目標達成', 40, '數字'],
+        ['', '門市銷售人員', 'A2', 'A2 服務品質與會員經營', 40, '數字'],
+        ['', '門市銷售人員', 'B1', 'B1 團隊配合與執行力', 20, '數字'],
+        ['', '門市銷售人員', 'C1', 'C1 行為指標與工作態度', '', '被評者填寫'],
+        ['', '門市銷售人員', 'D1', 'D1 綜合評語', '', '一階主管填寫'],
+        ['', '門市銷售人員', 'E1', 'E1 未來規劃與建議', '', '二階主管填寫']
+      ];
+
+      function makeEvalRow(empId, name, role, dept, status) {
+        var row = [];
+        demoHeaders.forEach(function(){ row.push(''); });
+        function set(key, value) { row[demoHeaders.indexOf(key)] = value; }
+        set('員工編號', empId);
+        set('姓名', name);
+        set('職稱', role || '門市銷售人員');
+        set('單位', dept || '台北門市');
+        set('考核單分類', '門市銷售人員');
+        set('A1_目標', '年度銷售目標達成率與重點商品推廣。');
+        set('A1_實際', '目前年度達成率 96%，會員回購與活動轉換表現穩定。');
+        set('A2_目標', '維持服務品質、會員經營與客訴處理效率。');
+        set('A2_實際', '會員互動紀錄完整，客訴回應時間縮短。');
+        set('B1_目標', '配合門市排班、活動支援與新人協助。');
+        set('B1_實際', '旺季期間能主動支援同仁，並協助新人熟悉流程。');
+        set('C1', '整體穩定，能配合門市節奏與臨場調度。');
+        set('D1', '初評主管可於此補充觀察與建議。');
+        set('E1', '複評主管後續可補充發展建議。');
+        set('A1_自評', '36'); set('A2_自評', '38'); set('B1_自評', '18');
+        if (status !== '尚未開始' && status !== '退回自評修改') {
+          set('Self_Sign', name); set('Self_Time', '2026/05/10 18:12:00');
+        }
+        if (status === '初評結束' || status === '複評結束' || status === '評核結束') {
+          set('A1_初評', '35'); set('A2_初評', '37'); set('B1_初評', '17');
+          set('M1_Sign', '林主管'); set('M1_Time', '2026/05/11 15:30:00');
+        }
+        if (status === '複評結束' || status === '評核結束') {
+          set('A1_複評', '35'); set('A2_複評', '36'); set('B1_複評', '17');
+          set('M2_Sign', '陳協理'); set('M2_Time', '2026/05/12 11:20:00');
+        }
+        if (status === '評核結束') set('Final_Result', '通過');
+        set('bonus_total', '+1');
+        return row;
+      }
+
+      var records = {
+        'M1001': { id:'M1001', name:'林主管', role:'門市店主管', dept:'台北門市', status:'尚未開始', reviewRole:'self', row: makeEvalRow('M1001','林主管','門市店主管','台北門市','尚未開始') },
+        'E1001': { id:'E1001', name:'王小明', role:'門市銷售人員', dept:'台北門市', status:'自評結束', reviewRole:'m1', row: makeEvalRow('E1001','王小明','門市銷售人員','台北門市','自評結束') },
+        'E1002': { id:'E1002', name:'黃柏翰', role:'門市銷售人員', dept:'台北門市', status:'尚未開始', reviewRole:'m1', row: makeEvalRow('E1002','黃柏翰','門市銷售人員','台北門市','尚未開始') },
+        'E1003': { id:'E1003', name:'陳美華', role:'美容人員', dept:'台北門市', status:'退回初評修改', reviewRole:'m1', row: makeEvalRow('E1003','陳美華','美容人員','台北門市','退回初評修改') },
+        'E1004': { id:'E1004', name:'張雅婷', role:'內勤非主管', dept:'行政部', status:'初評結束', reviewRole:'m1', row: makeEvalRow('E1004','張雅婷','內勤非主管','行政部','初評結束') },
+        'E1005': { id:'E1005', name:'林品妍', role:'門市銷售人員', dept:'台北門市', status:'退回自評修改', reviewRole:'m1', row: makeEvalRow('E1005','林品妍','門市銷售人員','台北門市','退回自評修改') },
+        'E1006': { id:'E1006', name:'吳承恩', role:'美容人員', dept:'台北門市', status:'評核結束', reviewRole:'m1', row: makeEvalRow('E1006','吳承恩','美容人員','台北門市','評核結束') }
+      };
+
+      function managerList() {
+        return ['E1001','E1002','E1003','E1004','E1005','E1006'].map(function(id) {
+          var r = records[id];
+          return {
+            id: r.id,
+            name: r.name,
+            status: r.status,
+            reviewRole: 'm1',
+            reviewerRole: 'm1',
+            hasM1: true,
+            hasM2: true,
+            requiresM1: true,
+            directM2: false,
+            m1Final: false
+          };
+        });
+      }
+
+      function buildLoadResponse(loginId, targetId) {
+        var r = records[targetId] || records['E1001'];
+        var userRole = targetId === loginId ? 'self' : 'm1';
+        return {
+          name: r.name,
+          empId: r.id,
+          userRole: userRole,
+          dept: r.dept,
+          role: r.role,
+          category: '門市銷售人員',
+          evalInfo: r.row.slice(),
+          headers: demoHeaders.slice(),
+          definitions: demoDefinitions.map(function(row){ return row.slice(); }),
+          extraInfo: { prevRole: r.id === 'M1001' ? '門市銷售人員' : '門市外務', changeDate: '2025/11/01' },
+          attendanceInfo: { score: -1 },
+          awardInfo: { score: 2 },
+          appraisalFlow: { hasM1:true, hasM2:true, requiresM1:true, directM2:false, m1Final:false }
+        };
+      }
+
+      function applyUpdates(targetId, updates) {
+        var r = records[targetId];
+        if (!r) return;
+        Object.keys(updates || {}).forEach(function(key) {
+          var idx = demoHeaders.indexOf(key);
+          if (idx > -1) r.row[idx] = updates[key];
+        });
+      }
+
+      function fakeResponse(name, args) {
+        if (name === 'checkLogin') {
+          return { status:'success', loginName:'林主管', loginId:'M1001', selfStatus:records['M1001'].status, subordinateList:managerList() };
+        }
+        if (name === 'refreshSubordinateList') {
+          return { status:'success', selfStatus:records['M1001'].status, subordinateList:managerList() };
+        }
+        if (name === 'loadTargetAppraisal') {
+          return buildLoadResponse(args[0], args[1]);
+        }
+        if (name === 'processSave') {
+          var payload = args[0] || {};
+          applyUpdates(payload.empId, payload.updates || {});
+          if (payload.empId === 'M1001') records['M1001'].status = '自評結束';
+          else records[payload.empId].status = '初評結束';
+          return '儲存成功！展示資料已更新。';
+        }
+        if (name === 'processReturnAppraisal') {
+          var payload2 = args[0] || {};
+          if (payload2.empId && records[payload2.empId]) {
+            records[payload2.empId].status = payload2.returnType === 'm1' ? '退回初評修改' : '退回自評修改';
+            applyUpdates(payload2.empId, { M1_Sign:'', M1_Time:'', M2_Sign:'', M2_Time:'', Final_Result:'' });
+          }
+          return (payload2.returnType === 'm1' ? '退回初評修改' : '退回自評修改') + '，已解除前一階段鎖定。';
+        }
+        return null;
+      }
+
+      function createRunner() {
+        var runner = {
+          _success: null,
+          _failure: null,
+          withSuccessHandler: function(fn) { this._success = fn; return this; },
+          withFailureHandler: function(fn) { this._failure = fn; return this; }
+        };
+        ['checkLogin','refreshSubordinateList','loadTargetAppraisal','processSave','processReturnAppraisal'].forEach(function(method) {
+          runner[method] = function() {
+            var args = Array.prototype.slice.call(arguments);
+            var success = this._success;
+            var failure = this._failure;
+            this._success = null;
+            this._failure = null;
+            try {
+              var res = fakeResponse(method, args);
+              setTimeout(function(){ if (typeof success === 'function') success(res); }, 120);
+            } catch (e) {
+              setTimeout(function(){ if (typeof failure === 'function') failure(e.message || e); }, 120);
+            }
+            return this;
+          };
+        });
+        return runner;
+      }
+
+      if (!window.google) {
+        window.google = { script: { run: createRunner() } };
+      }
+
+      window.__annualDemo = { records: records, managerList: managerList };
+    })();
+  </script>
+
+
+  <script>
+    // ==============================
+    // 1. Global State / 全域狀態
+    // ==============================
+    var loginInfo = {};
+    var g = {};
+
+    // 欄位名稱對照表：對應 Code.gs 的 FIELD_NAMES。
+    // Google Sheet 欄位若改名，前後端要同步調整。
+    var APP_FIELDS = {
+      FINAL_RESULT: 'Final_Result',
+      BONUS_TOTAL: 'bonus_total',
+      SELF_SIGN: 'Self_Sign',
+      SELF_TIME: 'Self_Time',
+      M1_SIGN: 'M1_Sign',
+      M1_TIME: 'M1_Time',
+      M2_SIGN: 'M2_Sign',
+      M2_TIME: 'M2_Time',
+      TARGET_SUFFIX: '_目標',
+      ACTUAL_SUFFIX: '_實際',
+      ACHIEVEMENT_SUFFIX: '_達成',
+      SELF_SCORE_SUFFIX: '_自評',
+      M1_SCORE_SUFFIX: '_初評',
+      M2_SCORE_SUFFIX: '_複評'
+    };
+
+    var SECTIONS = [
+      { id: 'A', title: 'A、策略目標與績效', score: true },
+      { id: 'B', title: 'B、管理能力與團隊', score: true },
+      { id: 'C', title: 'C、行為指標考核', score: false },
+      { id: 'D', title: 'D、綜合評語', score: false },
+      { id: 'E', title: 'E、未來規劃與建議', score: false }
+    ];
+
+    var SCORE_ROLES = [
+      { id: 'self', label: '自評', suffix: APP_FIELDS.SELF_SCORE_SUFFIX },
+      { id: 'm1', label: '初評', suffix: APP_FIELDS.M1_SCORE_SUFFIX },
+      { id: 'm2', label: '複評', suffix: APP_FIELDS.M2_SCORE_SUFFIX }
+    ];
+
+    var DEFAULT_SCORE_LIMIT = 100;
+    var BONUS_MIN = -100;
+    var BONUS_MAX = 100;
+    var FINAL_RESULT_HEADER = APP_FIELDS.FINAL_RESULT;
+
+    var HIDE_SELF_APPRAISAL_OPTION_EMP_IDS = [
+      '10240418',
+      '11000002',
+      '12000001',
+      '10251202'
+    ];
+
+    var AUTO_LOCK_TARGET_ACTUAL_CATEGORIES = [
+      '門市銷售人員',
+      '門市外務',
+      '門市店主管',
+      '門市區主管',
+      '門市部主管',
+      '門市幕僚',
+      '美容人員',
+      '美容幕僚',
+      '美容長',
+      '美容區主管'
+    ];
+
+    var MANUAL_TARGET_ACTUAL_CATEGORIES = [
+      '內勤主管',
+      '內勤非主管',
+      '商品主管',
+      '商品非主管'
+    ];
+
+    var SAVE_FIELD_RULES = [
+      { prefix: 'target_', suffix: APP_FIELDS.TARGET_SUFFIX },
+      { prefix: 'act_', suffix: APP_FIELDS.ACTUAL_SUFFIX },
+      { prefix: 'self_', suffix: APP_FIELDS.SELF_SCORE_SUFFIX },
+      { prefix: 'm1_', suffix: APP_FIELDS.M1_SCORE_SUFFIX },
+      { prefix: 'm2_', suffix: APP_FIELDS.M2_SCORE_SUFFIX },
+      { prefix: 'text_', suffix: '' }
+    ];
+
+    // ==============================
+    // 2. Shared Utilities / 共用工具
+    // ==============================
+
+    function byId(id) { return document.getElementById(id); }
+
+    function safeText(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeAttr(value) { return safeText(value); }
+    function setMode(mode) { document.body.className = 'mode-' + mode; }
+    function setDisplay(id, value) { byId(id).style.display = value; }
+    function setHtml(id, html) { byId(id).innerHTML = html; }
+    function readOnlyAttr(isEditable) { return isEditable ? '' : 'disabled class="read-only"'; }
+    function numberValue(value) { return Number(value || 0); }
+
+    function setMenuListMode(count) {
+      document.body.className = count > 4 ? 'mode-menu menu-long-list' : 'mode-menu';
+    }
+
+    function tableWrap(tableHtml) {
+      return '<div class="hint-scroll">表格可左右滑動查看完整內容</div><div class="table-scroll">' + tableHtml + '</div>';
+    }
+
+    // ==============================
+    // 3. Login & Menu / 登入與名單
+    // ==============================
+
+    function login() {
+      var id = byId('empId').value;
+      var p = byId('pwd').value;
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.status === 'success') {
+            loginInfo = res;
+            setDisplay('loginSection', 'none');
+            showMenu();
+            return;
+          }
+          alert(res && res.message ? res.message : '登入失敗');
+        })
+        .withFailureHandler(function(err) {
+          alert('伺服器連線失敗: ' + err);
+        })
+        .checkLogin(id, p);
+    }
+
+    function showMenu() {
+      setMode('menu');
+      document.body.className = 'mode-menu menu-dashboard';
+      byId('welcomeName').innerText = loginInfo.loginName || '';
+
+      var managerList = getPortalManagerList();
+      var hasManagerItems = managerList.length > 0;
+      var showSelfCard = shouldShowSelfAppraisalOption();
+      var copy = getPortalCopy(showSelfCard, hasManagerItems);
+
+      var html = '';
+      html += '<div class="portal-hero">';
+      html += '<div>';
+      html += '<h3>' + safeText(copy.title) + '</h3>';
+      html += '<p class="menu-subtitle portal-subtitle">';
+      html += '<span class="portal-greeting">' + safeText(copy.greeting) + '</span>';
+      if (showSelfCard && !hasManagerItems) {
+        html += '<span class="portal-self-status">';
+        html += '<span class="portal-self-status-label">目前狀態</span>';
+        html += statusBadgeHtml(getSelfStatusText());
+        html += '</span>';
+      }
+      html += '<span class="portal-description">' + safeText(copy.description) + '</span>';
+      html += '</p>';
+      html += '</div>';
+      if (hasManagerItems || showSelfCard) {
+        html += '<button type="button" class="btn-refresh portal-refresh" onclick="refreshSubordinateStatusList()">更新狀態</button>';
+      }
+      html += '</div>';
+
+      if (hasManagerItems) {
+        html += renderPortalSummary(managerList);
+      }
+
+      html += '<div class="' + safeAttr(getPortalGridClass(showSelfCard, hasManagerItems)) + '">';
+
+      if (showSelfCard) {
+        html += renderPortalSelfCard(copy, hasManagerItems);
+      }
+
+      if (hasManagerItems) {
+        html += renderPortalManagerPanel(managerList, showSelfCard, copy);
+      }
+
+      if (!showSelfCard && !hasManagerItems) {
+        html += renderPortalEmptyState(copy);
+      }
+
+      html += '</div>';
+
+      setHtml('subordinateList', html);
+      setDisplay('menuSection', 'block');
+      setDisplay('appraisalSection', 'none');
+    }
+
+    function getPortalCopy(showSelfCard, hasManagerItems) {
+      var name = loginInfo && loginInfo.loginName ? loginInfo.loginName : '';
+      var greeting = name ? '歡迎，' + name + '。' : '歡迎。';
+
+      if (showSelfCard && hasManagerItems) {
+        return {
+          title: '年度考核',
+          greeting: greeting,
+          description: '你可以查看自己的年度考核表，也可以進入轄下人員的初評作業。清單包含尚未開始、自評結束、退回初評修改、初評結束與評核結束等流程狀態。',
+          selfMeta: '個人作業',
+          selfTitle: '個人年度考核表',
+          selfDesc: '查看考核內容、自評內容與目前送審狀態。',
+          selfButton: '進入個人考核表',
+          managerMeta: '主管作業',
+          managerTitle: '主管評核清單',
+          managerDesc: '查看轄下人員考核狀態，並進入初評、複評、退回或檢視表單。'
+        };
+      }
+
+      if (showSelfCard && !hasManagerItems) {
+        return {
+          title: '年度考核',
+          greeting: greeting,
+          description: '請確認你的年度考核表，完成目前階段的填寫或查看送審狀態。',
+          selfMeta: '個人作業',
+          selfTitle: '年度考核表',
+          selfDesc: '查看考核內容、自評內容與目前送審狀態。',
+          selfButton: '進入考核表',
+          managerMeta: '',
+          managerTitle: '',
+          managerDesc: ''
+        };
+      }
+
+      if (!showSelfCard && hasManagerItems) {
+        return {
+          title: '請選擇要審核的考核表',
+          greeting: greeting,
+          description: '所有待審核表單皆列於下方，請依照目前狀態選擇要處理的考核表。',
+          selfMeta: '',
+          selfTitle: '',
+          selfDesc: '',
+          selfButton: '',
+          managerMeta: '主管作業',
+          managerTitle: '主管評核清單',
+          managerDesc: '查看轄下人員考核狀態，並進入初評、複評、退回或檢視表單。'
+        };
+      }
+
+      return {
+        title: '年度考核',
+        greeting: greeting,
+        description: '目前沒有可操作的考核表，請聯繫系統管理者確認名單設定。',
+        selfMeta: '',
+        selfTitle: '',
+        selfDesc: '',
+        selfButton: '',
+        managerMeta: '',
+        managerTitle: '',
+        managerDesc: ''
+      };
+    }
+
+    function getPortalGridClass(showSelfCard, hasManagerItems) {
+      if (showSelfCard && hasManagerItems) return 'portal-grid portal-grid-mixed';
+      if (showSelfCard && !hasManagerItems) return 'portal-grid portal-grid-self-only';
+      if (!showSelfCard && hasManagerItems) return 'portal-grid portal-grid-manager-only';
+      return 'portal-grid portal-grid-empty';
+    }
+
+    function renderPortalEmptyState(copy) {
+      copy = copy || getPortalCopy(false, false);
+      var html = '';
+      html += '<div class="portal-card portal-empty-state">';
+      html += '<div class="portal-card-head">';
+      html += '<span class="portal-card-meta">目前狀態</span>';
+      html += '</div>';
+      html += '<h4>目前沒有可操作的考核表</h4>';
+      html += '<p>' + safeText(copy.description || '若你需要填寫或審核考核表，請聯繫系統管理者確認員工資料與主管名單設定。') + '</p>';
+      html += '</div>';
+      return html;
+    }
+
+    function renderPortalSummary(list) {
+      var summary = countAppraisalStatuses(list || getPortalManagerList());
+      var html = '';
+      html += '<div class="portal-summary">';
+      html += renderPortalSummaryCard('未開始', summary.pending);
+      html += renderPortalSummaryCard('進行中', summary.inProgress);
+      html += renderPortalSummaryCard('已完成', summary.done);
+      html += renderPortalSummaryCard('退回中', summary.returned);
+      html += '</div>';
+      return html;
+    }
+
+    function renderPortalSummaryCard(label, value) {
+      return '<div class="portal-summary-card"><span>' + safeText(label) + '</span><strong>' + safeText(value) + '</strong></div>';
+    }
+
+    function getPortalManagerList() {
+      var loginId = String(loginInfo.loginId || '').trim();
+      return (loginInfo.subordinateList || []).filter(function(item) {
+        return String(item.id || '').trim() !== loginId;
+      });
+    }
+
+    function countAppraisalStatuses(list) {
+      var result = { pending: 0, inProgress: 0, done: 0, returned: 0 };
+
+      (list || []).forEach(function(item) {
+        var statusType = getReviewerDashboardStatusType(item);
+
+        if (statusType === 'done') {
+          result.done++;
+        } else if (statusType === 'returned') {
+          result.returned++;
+        } else if (statusType === 'pending') {
+          result.pending++;
+        } else {
+          result.inProgress++;
+        }
+      });
+
+      return result;
+    }
+
+    function getReviewerDashboardStatusType(item) {
+      var text = normalizeStatusText(item && item.status);
+      var reviewRole = getSubReviewRole(item);
+      var requiresM1 = !!(item && item.requiresM1);
+      var directM2 = !!(item && item.directM2);
+
+      if (!text || text.indexOf('尚未開始') > -1) {
+        return 'pending';
+      }
+
+      if (text.indexOf('評核結束') > -1) {
+        return 'done';
+      }
+
+      if (reviewRole === 'm1') {
+        if (text.indexOf('退回自評') > -1) return 'returned';
+        if (text.indexOf('退回初評') > -1) return 'inProgress';
+        if (text.indexOf('自評結束') > -1) return 'inProgress';
+        if (text.indexOf('初評結束') > -1) return 'done';
+        if (text.indexOf('複評結束') > -1) return 'done';
+        if (text.indexOf('退回') > -1) return 'returned';
+        return 'inProgress';
+      }
+
+      if (reviewRole === 'm2') {
+        if (text.indexOf('退回') > -1) return 'returned';
+        if (text.indexOf('複評結束') > -1) return 'done';
+        if (text.indexOf('初評結束') > -1) return 'inProgress';
+        if (text.indexOf('自評結束') > -1) return directM2 || !requiresM1 ? 'inProgress' : 'pending';
+        return 'inProgress';
+      }
+
+      if (text.indexOf('退回') > -1) return 'returned';
+      if (text.indexOf('複評結束') > -1) return 'done';
+      if (text.indexOf('初評結束') > -1 || text.indexOf('自評結束') > -1) return 'inProgress';
+      return 'inProgress';
+    }
+
+    function getSubReviewRole(item) {
+      return String((item && (item.reviewRole || item.reviewerRole)) || '').toLowerCase();
+    }
+
+    function normalizeStatusText(status) {
+      return String(status == null ? '' : status)
+        .replace(/[「」]/g, '"')
+        .replace(/[“”]/g, '"')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function renderPortalSelfCard(copy, hasManagerItems) {
+      copy = copy || getPortalCopy(true, false);
+      var status = getSelfStatusText();
+      var html = '';
+
+      if (!hasManagerItems) {
+        html += '<div class="portal-self-action-wrap">';
+        html += '<button type="button" class="portal-action portal-self-main-action" onclick="selectTarget(&quot;' + safeAttr(loginInfo.loginId) + '&quot;)">' + safeText(copy.selfButton || '進入考核表') + '</button>';
+        html += '</div>';
+        return html;
+      }
+
+      html += '<div class="portal-card portal-self-card">';
+      html += '<div class="portal-card-head">';
+      html += '<span class="portal-card-meta">' + safeText(copy.selfMeta || '個人作業') + '</span>';
+      html += statusBadgeHtml(status);
+      html += '</div>';
+      html += '<h4>' + safeText(copy.selfTitle || '年度考核表') + '</h4>';
+      html += '<p>' + safeText(copy.selfDesc || '查看自己的考核表、自評內容與目前送審狀態。') + '</p>';
+      html += '<button type="button" class="portal-action" onclick="selectTarget(&quot;' + safeAttr(loginInfo.loginId) + '&quot;)">' + safeText(copy.selfButton || '進入考核表') + '</button>';
+      html += '</div>';
+      return html;
+    }
+
+    function getSelfStatusText() {
+      if (loginInfo && hasMeaningfulValue(loginInfo.selfStatus)) {
+        return loginInfo.selfStatus;
+      }
+
+      var list = loginInfo.subordinateList || [];
+      var loginId = String(loginInfo.loginId || '').trim();
+
+      for (var i = 0; i < list.length; i++) {
+        if (String(list[i].id || '').trim() === loginId) {
+          return list[i].status || '尚未開始';
+        }
+      }
+
+      return '尚未開始';
+    }
+
+    function renderPortalManagerPanel(list, hasSelfCard, copy) {
+      list = list || getPortalManagerList();
+      copy = copy || getPortalCopy(false, true);
+      var html = '';
+
+      html += '<div class="portal-card portal-manager-card manager-panel-card">';
+      html += '<div class="portal-card-head">';
+      html += '<span class="portal-card-meta">' + safeText(copy.managerMeta || '主管作業') + '</span>';
+      html += '<span class="portal-count">' + safeText(list.length) + ' 筆</span>';
+      html += '</div>';
+      html += '<h4>' + safeText(copy.managerTitle || '主管評核清單') + '</h4>';
+      html += '<p>' + safeText(copy.managerDesc || '查看轄下人員考核狀態，並進入初評、複評、退回或檢視表單。') + '</p>';
+
+      if (!list.length) {
+        html += '<div class="portal-empty">目前沒有可評核的員工。</div>';
+      } else {
+        html += '<div class="portal-list">';
+        list.forEach(function(sub) {
+          var status = sub.status || '尚未開始';
+          html += '<div class="portal-list-row">';
+          html += '<div class="portal-person">';
+          html += '<strong>' + safeText(sub.name || '') + '</strong>';
+          html += '<span>' + safeText(sub.id || '') + '</span>';
+          html += '</div>';
+          html += '<div class="portal-list-status">' + statusBadgeHtml(status) + '</div>';
+          html += '<button type="button" class="portal-mini-action" onclick="selectTarget(&quot;' + safeAttr(sub.id) + '&quot;)">' + safeText(getPortalActionText(status, sub)) + '</button>';
+          html += '</div>';
+        });
+        html += '</div>';
+      }
+
+      html += '</div>';
+      return html;
+    }
+
+    function getPortalActionText(status, sub) {
+      var text = normalizeStatusText(status);
+      var reviewRole = getSubReviewRole(sub);
+      var requiresM1 = !!(sub && sub.requiresM1);
+      var directM2 = !!(sub && sub.directM2);
+
+      if (text.indexOf('評核結束') > -1) return '查看';
+      if (text.indexOf('複評結束') > -1) return '查看';
+
+      if (reviewRole === 'm1') {
+        if (text.indexOf('退回初評') > -1) return '進入初評';
+        if (text.indexOf('退回自評') > -1) return '查看退回';
+        if (text.indexOf('自評結束') > -1) return '進入初評';
+        if (text.indexOf('初評結束') > -1) return '查看';
+        return '進入表單';
+      }
+
+      if (reviewRole === 'm2') {
+        if (text.indexOf('退回') > -1) return '查看退回';
+        if (text.indexOf('初評結束') > -1) return '進入複評';
+        if (text.indexOf('自評結束') > -1) return directM2 || !requiresM1 ? '進入複評' : '查看';
+        return '進入表單';
+      }
+
+      if (text.indexOf('退回') > -1) return '查看退回';
+      if (text.indexOf('自評結束') > -1) return '進入初評';
+      if (text.indexOf('初評結束') > -1) return '進入複評';
+      return '進入表單';
+    }
+
+    function shouldShowSelfAppraisalOption() {
+      var loginId = String(loginInfo.loginId || '').trim();
+      return HIDE_SELF_APPRAISAL_OPTION_EMP_IDS.indexOf(loginId) === -1;
+    }
+
+    function menuItemHtml(targetId, labelHtml) {
+      return '<div class="menu-item" onclick="selectTarget(\'' + safeAttr(targetId) + '\')">' + labelHtml + '</div>';
+    }
+
+    function statusBadgeHtml(status) {
+      var safeStatus = status || '尚未開始';
+      return '<span class="status-badge ' + getStatusClass(safeStatus) + '">' + safeText(safeStatus) + '</span>';
+    }
+
+    function getStatusClass(status) {
+      var text = normalizeStatusText(status);
+
+      if (text.indexOf('退回') > -1) return 'status-returned';
+      if (text.indexOf('評核結束') > -1) return 'status-final-done';
+      if (text.indexOf('複評結束') > -1) return 'status-m2-done';
+      if (text.indexOf('初評結束') > -1) return 'status-m1-done';
+      if (text.indexOf('自評結束') > -1) return 'status-self-done';
+      if (!text || text.indexOf('尚未開始') > -1) return 'status-not-started';
+
+      return 'status-not-started';
+    }
+
+    function refreshSubordinateStatusList() {
+      if (!loginInfo || !loginInfo.loginId) {
+        alert('登入狀態已失效，請重新登入。');
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.status === 'success') {
+            loginInfo.subordinateList = res.subordinateList || [];
+            loginInfo.selfStatus = res.selfStatus || loginInfo.selfStatus || '';
+            showMenu();
+            return;
+          }
+
+          alert(res && res.message ? res.message : '刷新考核名單失敗');
+        })
+        .withFailureHandler(function(err) {
+          alert('刷新考核名單失敗: ' + err);
+        })
+        .refreshSubordinateList(loginInfo.loginId);
+    }
+
+    function refreshSubordinateStatusListSilently(done) {
+      if (!loginInfo || !loginInfo.loginId) {
+        if (typeof done === 'function') done();
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.status === 'success') {
+            loginInfo.subordinateList = res.subordinateList || [];
+            loginInfo.selfStatus = res.selfStatus || loginInfo.selfStatus || '';
+          }
+
+          if (typeof done === 'function') done();
+        })
+        .withFailureHandler(function() {
+          if (typeof done === 'function') done();
+        })
+        .refreshSubordinateList(loginInfo.loginId);
+    }
+
+    function selectTarget(targetId) {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res) {
+            alert('讀取錯誤：伺服器回傳了空資料。');
+            return;
+          }
+          g = res;
+          setMode('app');
+          setDisplay('menuSection', 'none');
+          setDisplay('appraisalSection', 'block');
+          renderAll();
+          window.scrollTo(0, 0);
+        })
+        .withFailureHandler(function(err) { alert('讀取考核表失敗: ' + err); })
+        .loadTargetAppraisal(loginInfo.loginId, targetId);
+    }
+
+    function backToMenu() { showMenu(); }
+
+    // ==============================
+    // 4. Permission Rules / 權限與鎖定規則
+    // ==============================
+
+    function getCurrentCategory() { return String((g && g.category) || '').trim(); }
+    function isAutoLockTargetActualCategory() { return AUTO_LOCK_TARGET_ACTUAL_CATEGORIES.indexOf(getCurrentCategory()) > -1; }
+    function isManualTargetActualCategory() { return MANUAL_TARGET_ACTUAL_CATEGORIES.indexOf(getCurrentCategory()) > -1; }
+    function isABSection(sectionId) { return sectionId === 'A' || sectionId === 'B'; }
+
+    function isAutoScoreType(item) {
+      var type = item && item[5] ? String(item[5]) : '';
+      return type.indexOf('數值自動帶入') > -1 || type.indexOf('數值(自動帶入)') > -1 || type.indexOf('自動帶入') > -1;
+    }
+
+    function shouldUseAutoPerformanceTable(sectionId, item) {
+      var code = item && item[2] ? String(item[2]).trim() : '';
+
+      if (!isAutoScoreType(item)) return false;
+
+      if (sectionId === 'A') {
+        return /^A[1-6]$/.test(code);
+      }
+
+      if (sectionId === 'B') {
+        return /^B[1-3]$/.test(code);
+      }
+
+      return false;
+    }
+
+    function shouldLockTargetField(sectionId, item) {
+      if (!isABSection(sectionId)) return false;
+
+      // B 區若不是「數值自動帶入」，目標/說明不鎖定，讓使用者可填寫或修改。
+      if (sectionId === 'B' && !isAutoScoreType(item)) return false;
+
+      if (isAutoLockTargetActualCategory()) return true;
+      if (isManualTargetActualCategory()) return false;
+      return isAutoScoreType(item);
+    }
+
+    function shouldLockActualField(sectionId, item) {
+      if (!isABSection(sectionId)) return false;
+
+      // B 區若不是「數值自動帶入」，實際成果不鎖定，讓使用者可填寫或修改。
+      if (sectionId === 'B' && !isAutoScoreType(item)) return false;
+
+      if (isAutoLockTargetActualCategory()) return true;
+      if (isManualTargetActualCategory()) return false;
+      return isAutoScoreType(item);
+    }
+
+    function getScoreLimitFromDefinition(item) {
+      var rawValue = item && item.length > 4 ? item[4] : '';
+      var n = Number(String(rawValue || '').replace('%', '').trim());
+      return !isNaN(n) && n > 0 ? n : DEFAULT_SCORE_LIMIT;
+    }
+
+    // 用於判斷「是否計分」與「區塊百分比」：
+    // 項目佔比空白時必須視為 0，不能使用 DEFAULT_SCORE_LIMIT，
+    // 否則 C / D / E 這類不計分區塊會被誤算成 100%、200%、300%。
+    function getRawScoreLimitFromDefinition(item) {
+      var rawValue = item && item.length > 4 ? item[4] : '';
+      var text = String(rawValue == null ? '' : rawValue).replace('%', '').trim();
+
+      if (text === '') return 0;
+
+      var n = Number(text);
+      return !isNaN(n) && n > 0 ? n : 0;
+    }
+
+    function getAchievementRate(code) {
+      var value = getVal(code, APP_FIELDS.ACHIEVEMENT_SUFFIX);
+      if (value === '') return null;
+      if (typeof value === 'number') return value;
+      var text = String(value).trim();
+      if (text.indexOf('%') > -1) {
+        var percentValue = Number(text.replace('%', '').trim());
+        return isNaN(percentValue) ? null : percentValue / 100;
+      }
+      var n = Number(text);
+      return isNaN(n) ? null : n;
+    }
+
+    function calculateAutoSelfScore(code, item) {
+      var rate = getAchievementRate(code);
+      var maxScore = getScoreLimitFromDefinition(item);
+      if (rate === null) return '';
+      var score = rate * maxScore;
+      if (score < 0) score = 0;
+      if (score > maxScore) score = maxScore;
+      return Math.round(score * 10) / 10;
+    }
+
+    function canEdit(type, itemCode, itemType) {
+      if (!g || !g.userRole) return false;
+      var textType = itemType || '';
+      var role = g.userRole;
+      if (role === 'self' && isSelfLocked()) return false;
+      if (role === 'm1' && isM1Locked()) return false;
+
+      if (role === 'self') {
+        return type === 'bonus'
+          || type === 'target'
+          || type === 'act'
+          || (type === 'self' && textType.indexOf('數字') > -1)
+          || (type === 'text' && textType.indexOf('被評者填寫') > -1);
+      }
+      if (role === 'm1') {
+        return (type === 'm1' && textType.indexOf('數字') > -1)
+          || (type === 'text' && textType.indexOf('一階主管填寫') > -1)
+          || (type === 'final' && isM1FinalStage());
+      }
+      if (role === 'm2') {
+        return (type === 'm2' && textType.indexOf('數字') > -1)
+          || (type === 'text' && textType.indexOf('二階主管填寫') > -1)
+          || type === 'final';
+      }
+      return false;
+    }
+
+    function isSelfLocked() {
+      return !!(
+        getVal(APP_FIELDS.M1_TIME) ||
+        getVal(APP_FIELDS.M1_SIGN) ||
+        getVal(APP_FIELDS.M2_TIME) ||
+        getVal(APP_FIELDS.M2_SIGN)
+      );
+    }
+
+    function isM1Locked() { return !!(getVal(APP_FIELDS.M2_TIME) || getVal(APP_FIELDS.M2_SIGN)); }
+
+    function getLockNoticeHtml() {
+      if (!g || !g.userRole) return '';
+      if (g.userRole === 'self' && isSelfLocked()) {
+        var statusText = getCurrentAppraisalStatus();
+        var noticeText = statusText === '評核結束'
+          ? '考核狀態：評核結束｜評核階段，已全部完成。'
+          : '考核狀態：' + statusText + '｜主管評核階段，自評內容已鎖定，無法再修改';
+        return '<div class="lock-notice">' + safeText(noticeText) + '</div>';
+      }
+      if (g.userRole === 'm1' && isM1Locked()) return '<div class="lock-notice">此考核表已完成複評，初評內容已鎖定，無法再修改。</div>';
+      return '';
+    }
+
+    function shouldHideSectionForLockedSelf(sectionId) {
+      return g
+        && g.userRole === 'self'
+        && isSelfLocked()
+        && ['A', 'B', 'C', 'D'].indexOf(sectionId) > -1;
+    }
+
+    function getCurrentAppraisalStatus() {
+      if (hasMeaningfulValue(getVal(FINAL_RESULT_HEADER))) return '評核結束';
+      if (hasMeaningfulValue(getVal(APP_FIELDS.M2_SIGN))) return '複評結束';
+      if (hasMeaningfulValue(getVal(APP_FIELDS.M1_SIGN))) return '初評結束';
+      if (hasMeaningfulValue(getVal(APP_FIELDS.SELF_SIGN))) return '自評結束';
+      return '尚未開始';
+    }
+
+    // ==============================
+    // 5. Render Appraisal / 畫面渲染
+    // ==============================
+
+    function renderAll() {
+      try {
+        if (!g || !g.empId) throw new Error('資料物件為空');
+        renderBasicInfo();
+        renderBonus();
+        renderAppraisal();
+        renderReturnActions();
+        updateSubmitButtonVisibility();
+        updateGrandTotals();
+      } catch (e) {
+        alert('渲染考核表發生錯誤，請聯絡系統管理員: ' + e.message);
+      }
+    }
+
+    function renderBasicInfo() {
+      var extraInfo = g.extraInfo || {};
+      var h = '';
+      h += '<table class="basic-table responsive-card">';
+      h += '<tr><td data-label="" colspan="6" class="table-section-heading">基本資料</td></tr>';
+      h += '<tr>';
+      h += '<td data-label="欄位" class="bg-blue">單位</td><td data-label="單位">' + safeText(g.dept) + '</td>';
+      h += '<td data-label="欄位" class="bg-blue">姓名</td><td data-label="姓名">' + safeText(g.name) + '</td>';
+      h += '<td data-label="欄位" class="bg-blue">員編</td><td data-label="員編">' + safeText(g.empId) + '</td>';
+      h += '</tr>';
+      h += '<tr>';
+      h += '<td data-label="欄位" class="bg-blue">職稱</td><td data-label="職稱">' + safeText(g.role) + '</td>';
+      h += '<td data-label="欄位" class="bg-blue">前次職稱</td><td data-label="前次職稱">' + safeText(extraInfo.prevRole || '—') + '</td>';
+      h += '<td data-label="欄位" class="bg-blue">異動日期</td><td data-label="異動日期">' + safeText(formatDateOnly(extraInfo.changeDate) || '—') + '</td>'; 
+      h += '</tr></table>';
+      setHtml('basicInfo', getLockNoticeHtml() + tableWrap(h));
+    }
+
+    function renderBonus() {
+      if (g && g.userRole === 'self' && isSelfLocked()) {
+        setHtml('bonusSection', '');
+        return;
+      }
+
+      var attendanceScore = normalizeNumber(g && g.attendanceInfo ? g.attendanceInfo.score : 0);
+      var awardScore = normalizeNumber(g && g.awardInfo ? g.awardInfo.score : 0);
+      var bonusTotal = shouldApplyBonusTotal() ? getBonusTotalScore() : '';
+      var h = '';
+
+      h += '<table class="bonus-table responsive-card">';
+      h += '<tr><td data-label="" colspan="4" class="table-section-heading">加扣分項目</td></tr>';
+      h += '<tr class="bg-blue table-head">';
+      h += '<td>項目</td>';
+      h += '<td>出勤紀錄</td>';
+      h += '<td>獎懲紀錄</td>';
+      h += '<td>加扣分總分</td>';
+      h += '</tr>';
+      h += '<tr>';
+      h += '<td data-label="項目" class="bg-blue">計分</td>';
+      h += '<td data-label="出勤紀錄" style="font-weight:900; color:' + getScoreColor(attendanceScore) + ';">' + safeText(formatSignedScore(attendanceScore)) + '</td>';
+      h += '<td data-label="獎懲紀錄" style="font-weight:900; color:' + getScoreColor(awardScore) + ';">' + safeText(formatSignedScore(awardScore)) + '</td>';
+      h += '<td data-label="加扣分總分" style="font-weight:900; color:' + getScoreColor(bonusTotal) + ';">' + safeText(bonusTotal === '' ? '—' : formatSignedScore(bonusTotal)) + '</td>'; 
+      h += '</tr>';
+      h += '</table>';
+
+      setHtml('bonusSection', tableWrap(h));
+    }
+
+    function renderAppraisal() {
+      var html = '';
+      var hiddenSections = [];
+
+      SECTIONS.forEach(function(sec) {
+        var items = getSectionItems(sec.id);
+        if (items.length === 0) return;
+
+        if (shouldHideSectionForLockedSelf(sec.id)) {
+          hiddenSections.push(sec.id);
+          return;
+        }
+
+        var isScoring = isScoringSection(sec, items);
+        html += '<div class="section-title">' + safeText(getSectionDisplayTitle(sec, items, isScoring)) + '</div>';
+
+        if (isScoring) {
+          html += renderScoringSectionHtml(sec, items);
+        } else {
+          html += tableWrap(textTableHtml(items));
+        }
+      });
+
+      setHtml('formContent', html);
+      renderSummaryTable();
+    }
+
+    function getSectionDisplayTitle(sec, items, isScoring) {
+      if (!isScoring) {
+        return sec.title + ' (不計分)';
+      }
+
+      var totalWeight = getSectionScoreWeight(items);
+      return sec.title + ' (' + formatWeight(totalWeight) + '%)';
+    }
+
+    function getSectionScoreWeight(items) {
+      return (items || []).reduce(function(sum, item) {
+        if (!isScoringDefinitionItem(item)) return sum;
+        return sum + getRawScoreLimitFromDefinition(item);
+      }, 0);
+    }
+
+    function isScoringDefinitionItem(item) {
+      if (!item) return false;
+
+      // 是否計分以「項目佔比」是否有正數為準。
+      // 不再用欄位類型或預設 100 判斷，避免文字區 C / D / E 被誤判成計分區。
+      return getRawScoreLimitFromDefinition(item) > 0;
+    }
+
+    function formatWeight(value) {
+      var numberValue = Number(value || 0);
+      if (isNaN(numberValue)) return '0';
+      if (Math.abs(numberValue - Math.round(numberValue)) < 0.00001) {
+        return String(Math.round(numberValue));
+      }
+      return numberValue.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+    }
+
+    function renderScoringSectionHtml(sec, items) {
+      var autoItems = [];
+      var normalItems = [];
+
+      items.forEach(function(item) {
+        if (shouldUseAutoPerformanceTable(sec.id, item)) autoItems.push(item);
+        else normalItems.push(item);
+      });
+
+      var html = '';
+      if (autoItems.length > 0) {
+        html += tableWrap(autoPerformanceTableHtml(sec, autoItems, normalItems.length === 0));
+      }
+      if (normalItems.length > 0) {
+        html += tableWrap(scoringTableHtml(sec, normalItems, true));
+      }
+      return html;
+    }
+
+    function getSectionItems(sectionId) {
+      return (g.definitions || []).filter(function(d) { return d[2] && d[2].toString().indexOf(sectionId) === 0; });
+    }
+
+    function isScoringSection(sec, items) {
+      if (sec.score) return true;
+      return (items || []).some(function(item) { return isScoringDefinitionItem(item); });
+    }
+
+    function scoringTableHtml(sec, items, includeTotal) {
+      includeTotal = includeTotal !== false;
+      var html = '';
+      html += '<table class="responsive-card">';
+      html += '<tr class="bg-blue table-head"><td>項目</td><td>目標/說明</td><td>實際成果</td><td width="60">自評</td><td width="60">初評</td><td width="60">複評</td></tr>';
+      items.forEach(function(item) { html += scoringRowHtml(sec.id, item); });
+      if (includeTotal) {
+        html += '<tr class="total-row"><td data-label="小計項目">' + safeText(sec.id) + '區小計</td><td data-label=""></td><td data-label=""></td>';
+        SCORE_ROLES.forEach(function(role) { html += '<td data-label="' + safeAttr(role.label) + '小計" id="sub_' + safeAttr(sec.id) + '_' + safeAttr(role.id) + '">0</td>'; });
+        html += '</tr>';
+      }
+      html += '</table>';
+      return html;
+    }
+
+    function autoPerformanceTableHtml(sec, items, includeTotal) {
+      includeTotal = includeTotal !== false;
+      var html = '';
+      html += '<table class="responsive-card">';
+      html += '<tr class="bg-blue table-head"><td>項目</td><td>目標/說明</td><td>實際成果</td><td>達成率</td><td>計分</td></tr>';
+      items.forEach(function(item) { html += autoPerformanceRowHtml(sec.id, item); });
+      if (includeTotal) {
+        html += '<tr class="total-row">';
+        html += '<td data-label="小計項目">' + safeText(sec.id) + '區小計</td>';
+        html += '<td data-label=""></td>';
+        html += '<td data-label=""></td>';
+        html += '<td data-label=""></td>';
+        html += '<td data-label="計分小計">';
+        html += '<span id="sub_' + safeAttr(sec.id) + '_auto">0</span>';
+        SCORE_ROLES.forEach(function(role) {
+          html += '<span style="display:none;" id="sub_' + safeAttr(sec.id) + '_' + safeAttr(role.id) + '">0</span>';
+        });
+        html += '</td>';
+        html += '</tr>';
+      }
+      html += '</table>';
+      return html;
+    }
+
+    function autoPerformanceRowHtml(sectionId, item) {
+      var code = item[2];
+      var title = item[3] ? item[3].split('：')[0] : code;
+      var targetDescription = getVal(code, APP_FIELDS.TARGET_SUFFIX);
+      var actualDescription = getVal(code, APP_FIELDS.ACTUAL_SUFFIX);
+      var achievementRate = getAchievementRate(code);
+      var autoScore = calculateAutoSelfScore(code, item);
+      var html = '';
+
+      html += '<tr>';
+      html += '<td data-label="項目" style="text-align:left; font-weight:bold; width:150px;">' + safeText(title) + '</td>';
+      html += '<td data-label="目標/說明">' + textareaHtml('target_' + code, targetDescription, false) + '</td>';
+      html += '<td data-label="實際成果">' + textareaHtml('act_' + code, actualDescription, false) + '</td>';
+      html += '<td data-label="達成率"><span class="auto-score-badge">' + safeText(formatPercent(achievementRate)) + '</span></td>';
+      html += '<td data-label="計分"><span class="auto-score-value">' + safeText(autoScore === '' ? '—' : autoScore) + '</span>' + hiddenAutoScoreInputs(sectionId, code, autoScore) + '</td>';
+      html += '</tr>';
+      return html;
+    }
+
+    function hiddenAutoScoreInputs(sectionId, code, autoScore) {
+      var html = '';
+      SCORE_ROLES.forEach(function(role) {
+        var savedValue = getVal(code, role.suffix);
+        var value = autoScore !== '' ? autoScore : savedValue;
+        html += '<input type="hidden" class="hidden-score-input sc-' + safeAttr(sectionId) + '-' + safeAttr(role.id) + '" id="' + safeAttr(role.id + '_' + code) + '" value="' + safeAttr(value) + '">';
+      });
+      return html;
+    }
+
+    function scoringRowHtml(sectionId, item) {
+      var code = item[2];
+      var type = item[5] || '';
+      var title = item[3] ? item[3].split('：')[0] : '';
+      var targetDescription = getVal(code, APP_FIELDS.TARGET_SUFFIX);
+      var actualDescription = getVal(code, APP_FIELDS.ACTUAL_SUFFIX);
+      var maxScore = getScoreLimitFromDefinition(item);
+      var isAutoScore = isAutoScoreType(item);
+      var html = '';
+
+      html += '<tr>';
+      html += '<td data-label="項目" style="text-align:left; font-weight:bold; width:150px;">' + safeText(title) + '</td>';
+      html += '<td data-label="目標/說明">' + textareaHtml('target_' + code, targetDescription, shouldLockTargetField(sectionId, item) ? false : canEdit('target', code, type)) + '</td>';
+      html += '<td data-label="實際成果">' + textareaHtml('act_' + code, actualDescription, shouldLockActualField(sectionId, item) ? false : canEdit('act', code, type)) + '</td>';
+
+      SCORE_ROLES.forEach(function(role) {
+        var scoreValue = getVal(code, role.suffix);
+        var roleCanEdit = canEdit(role.id, code, type);
+        if (isAutoScore && role.id === 'self') {
+          scoreValue = calculateAutoSelfScore(code, item);
+          roleCanEdit = false;
+        }
+        html += '<td data-label="' + safeAttr(role.label) + '">';
+        html += '<input type="number" class="sc-' + safeAttr(sectionId) + '-' + safeAttr(role.id) + '" id="' + safeAttr(role.id + '_' + code) + '" min="0.1" max="' + safeAttr(maxScore) + '" step="0.1" oninput="clampScoreInput(this)" value="' + safeAttr(scoreValue) + '" ' + readOnlyAttr(roleCanEdit) + '>';
+        html += '</td>';
+      });
+
+      html += '</tr>';
+      return html;
+    }
+
+    function textTableHtml(items) {
+      var html = '';
+      html += '<table class="responsive-card"><tr class="bg-blue table-head"><td>項目</td><td>內容填寫區</td></tr>';
+      items.forEach(function(item) {
+        var code = item[2];
+        var type = item[5] || '';
+        html += '<tr>';
+        html += '<td data-label="項目" style="text-align:left; font-weight:bold; width:150px;">' + safeText(item[3]) + '</td>';
+        html += '<td data-label="內容填寫區">' + textareaHtml('text_' + code, getVal(code, ''), canEdit('text', code, type), 'height:80px;') + '</td>';
+        html += '</tr>';
+      });
+      html += '</table>';
+      return html;
+    }
+
+    function textareaHtml(id, value, isEditable, style) {
+      var styleAttr = style ? ' style="' + safeAttr(style) + '"' : '';
+      return '<textarea id="' + safeAttr(id) + '"' + styleAttr + ' ' + readOnlyAttr(isEditable) + '>' + safeText(value) + '</textarea>';
+    }
+
+    function renderReturnActions() {
+      var html = '';
+
+      if (shouldShowAppraisalTypeHint()) {
+        html += '<div class="appraisal-type-hint">';
+        html += '<span class="appraisal-type-label">考核表類型</span>';
+        html += '<span class="appraisal-type-value">' + safeText(getCurrentCategory() || '未設定') + '</span>';
+        html += '</div>';
+      }
+
+      var returnConfig = getReturnActionConfig();
+
+      if (returnConfig) {
+        html += '<button type="button" class="btn-return-top" onclick="returnAppraisal(&quot;' + safeAttr(returnConfig.type) + '&quot;)">' + safeText(returnConfig.label) + '</button>';
+      }
+
+      setHtml('returnActions', html);
+    }
+
+    function shouldShowAppraisalTypeHint() {
+      return !!(
+        g
+        && (g.userRole === 'm1' || g.userRole === 'm2')
+        && getCurrentCategory()
+      );
+    }
+
+    function getReturnActionConfig() {
+      if (shouldShowReturnM1Button()) {
+        return {
+          type: 'm1',
+          label: '退回初評修改'
+        };
+      }
+
+      if (shouldShowReturnSelfButton()) {
+        return {
+          type: 'self',
+          label: '退回自評修改'
+        };
+      }
+
+      return null;
+    }
+
+    function shouldShowReturnSelfButton() {
+      if (!g) return false;
+
+      if (g.userRole === 'm1') {
+        return isM1FinalStage()
+          ? isSelfStageComplete()
+          : isSelfStageComplete() && !isM1Locked();
+      }
+
+      if (g.userRole === 'm2' && isDirectM2Stage()) {
+        return isSelfStageComplete();
+      }
+
+      return false;
+    }
+
+    function shouldShowReturnM1Button() {
+      if (!g) return false;
+      return g.userRole === 'm2' && requiresM1Stage() && isM1StageComplete();
+    }
+
+    function returnAppraisal(returnType) {
+      var message = returnType === 'm1'
+        ? '確定要退回初評修改？\\n\\n系統會清除初評簽名與時間，保留已填寫內容，讓初評主管重新修改。'
+        : '確定要退回自評修改？\\n\\n系統會清除自評簽名與時間，保留已填寫內容，讓員工重新修改。';
+
+      if (!confirm(message)) return;
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          alert(res);
+
+          if (isReturnSuccessResponse(res)) {
+            updateLocalSubordinateStatus(g.empId, returnType === 'm1' ? '退回初評修改' : '退回自評修改');
+
+            refreshSubordinateStatusListSilently(function() {
+              g = {};
+              showMenu();
+              window.scrollTo(0, 0);
+            });
+          }
+        })
+        .withFailureHandler(function(err) {
+          alert('退回失敗: ' + err);
+        })
+        .processReturnAppraisal({
+          loginId: loginInfo.loginId,
+          empId: g.empId,
+          returnType: returnType
+        });
+    }
+
+    function isReturnSuccessResponse(res) {
+      var text = String(res || '');
+      return text.indexOf('退回自評修改') > -1 || text.indexOf('退回初評修改') > -1;
+    }
+
+    function updateSubmitButtonVisibility() {
+      var submitButton = byId('submitButton');
+      if (!submitButton) return;
+
+      if (g && g.userRole === 'self' && isSelfLocked()) {
+        submitButton.style.display = 'none';
+        return;
+      }
+
+      submitButton.style.display = '';
+    }
+
+    function renderSummaryTable() {
+      var finalDisabled = canEdit('final', '', '') ? '' : 'disabled';
+      var finalResult = getVal(FINAL_RESULT_HEADER);
+      var passChecked = finalResult === '通過' ? 'checked' : '';
+      var failChecked = finalResult === '未通過' ? 'checked' : '';
+      var h = '';
+
+      h += '<table class="summary-table responsive-card">';
+      h += '<tr class="table-head" style="background:#fff4c4; font-weight:bold;">';
+      h += '<td>自評總分</td>';
+      h += '<td>初評總分</td>';
+      h += '<td>複評總分</td>';
+      h += '<td>最終評定</td>';
+      h += '</tr>';
+
+      h += '<tr>';
+      h += '<td data-label="自評總分"><span class="summary-score" id="g_self">0</span></td>';
+      h += '<td data-label="初評總分"><span class="summary-score" id="g_m1">0</span></td>';
+      h += '<td data-label="複評總分"><span class="summary-score" id="g_m2">0</span></td>';
+      h += '<td data-label="最終評定" rowspan="2">' + finalDecisionPanelHtml(finalDisabled, passChecked, failChecked) + '</td>';
+      h += '</tr>';
+
+      h += '<tr>';
+      h += signatureCellHtml(APP_FIELDS.SELF_SIGN, APP_FIELDS.SELF_TIME, '自評簽名');
+      h += signatureCellHtml(APP_FIELDS.M1_SIGN, APP_FIELDS.M1_TIME, '初評簽名');
+      h += signatureCellHtml(APP_FIELDS.M2_SIGN, APP_FIELDS.M2_TIME, '複評簽名');
+      h += '</tr>';
+
+      h += '</table>';
+      setHtml('finalSummary', tableWrap(h));
+    }
+
+    function finalDecisionPanelHtml(finalDisabled, passChecked, failChecked) {
+      var finalSignKey = isM1FinalStage() ? APP_FIELDS.M1_SIGN : APP_FIELDS.M2_SIGN;
+      var finalTimeKey = isM1FinalStage() ? APP_FIELDS.M1_TIME : APP_FIELDS.M2_TIME;
+      var finalTime = splitSignDateTime(getVal(finalTimeKey));
+      var signer = getVal(finalSignKey) || '______';
+      var passClass = passChecked ? ' final-choice is-selected' : ' final-choice';
+      var failClass = failChecked ? ' final-choice is-fail-selected' : ' final-choice';
+      var html = '';
+
+      html += '<div class="final-decision-card">';
+      html += '<label class="' + passClass + '"><span>通過</span><input type="checkbox" id="final_pass" onclick="syncFinalDecision(\'pass\')" ' + passChecked + ' ' + finalDisabled + '></label>';
+      html += '<label class="' + failClass + '"><span>未通過</span><input type="checkbox" id="final_fail" onclick="syncFinalDecision(\'fail\')" ' + failChecked + ' ' + finalDisabled + '></label>';
+      html += '<div class="final-signature-panel">';
+      html += '<div class="final-signature-title">評定人簽名</div>';
+      html += '<div class="final-signature-name">' + safeText(signer) + '</div>';
+      html += '<div class="final-meta-grid">';
+      html += '<div><b>日期：</b>' + safeText(finalTime.date || '______') + '</div>';
+      html += '<div><b>時間：</b>' + safeText(finalTime.time || '______') + '</div>';
+      html += '</div>';
+      html += '</div>';
+      html += '</div>';
+
+      return html;
+    }
+
+    function signatureCellHtml(signKey, timeKey, label) {
+      var signName = getVal(signKey) || '______';
+      var signTime = splitSignDateTime(getVal(timeKey));
+      return '<td data-label="' + safeAttr(label || '簽名') + '"><div><b>簽名：</b>' + safeText(signName) + '</div><div class="sign-box"><b>日期：</b>' + safeText(signTime.date || '______') + '</div><div class="sign-box"><b>時間：</b>' + safeText(signTime.time || '______') + '</div></td>';
+    }
+
+    function formatDateOnly(value) {
+      if (value === null || value === undefined || value === '') return '';
+
+      if (value instanceof Date) {
+        return value.getFullYear() + '/' + pad2(value.getMonth() + 1) + '/' + pad2(value.getDate());
+      }
+
+      var text = String(value).trim();
+      if (!text) return '';
+
+      var normalized = text.replace('T', ' ').trim();
+      var firstPart = normalized.split(' ')[0];
+
+      if (firstPart.indexOf('/') > -1 || firstPart.indexOf('-') > -1) {
+        return firstPart;
+      }
+
+      return normalized;
+    }
+
+    function getScoreColor(value) {
+      var n = normalizeNumber(value);
+      if (n < 0) return '#d63b28';
+      if (n > 0) return '#1f7041';
+      return '#213227';
+    }
+
+    // ==============================
+    // 6. Score Calculation / 分數計算
+    // ==============================
+
+    function clampScoreInput(el) {
+      if (!el) return;
+      var min = Number(el.min || 0);
+      var max = Number(el.max || DEFAULT_SCORE_LIMIT);
+      if (el.value === '') { updateGrandTotals(); return; }
+      var value = Number(el.value);
+      if (isNaN(value)) { el.value = ''; updateGrandTotals(); return; }
+      if (value < min) el.value = min;
+      if (value > max) { el.value = max; alert('此項分數不可超過 ' + max + ' 分'); }
+      updateGrandTotals();
+    }
+
+    function formatScoreDisplay(value) {
+      var numberValue = Number(value || 0);
+      if (isNaN(numberValue)) return '';
+      return numberValue.toFixed(2);
+    }
+
+    function updateGrandTotals() {
+      ['A', 'B', 'C'].forEach(function(sectionId) {
+        SCORE_ROLES.forEach(function(role) {
+          var sum = getSectionScoreForTotal(sectionId, role.id);
+          var subEl = byId('sub_' + sectionId + '_' + role.id);
+          if (subEl) subEl.innerText = shouldShowRoleTotal(role.id) ? formatScoreDisplay(sum) : '';
+        });
+
+        var autoSubEl = byId('sub_' + sectionId + '_auto');
+        if (autoSubEl) {
+          autoSubEl.innerText = formatScoreDisplay(sumScoreInputs(sectionId, 'self'));
+        }
+      });
+
+      setGrandTotal('g_self', 'self');
+      setGrandTotal('g_m1', 'm1');
+      setGrandTotal('g_m2', 'm2');
+    }
+
+    function sumScoreInputs(sectionId, roleId) {
+      var sum = 0;
+      document.querySelectorAll('.sc-' + sectionId + '-' + roleId).forEach(function(el) { sum += numberValue(el.value); });
+      return sum;
+    }
+
+    function countScoreInputs(sectionId, roleId) {
+      return document.querySelectorAll('.sc-' + sectionId + '-' + roleId).length;
+    }
+
+    function getSectionScoreForTotal(sectionId, roleId) {
+      // 表格顯示時優先用畫面上的即時輸入值。
+      if (countScoreInputs(sectionId, roleId) > 0) {
+        return sumScoreInputs(sectionId, roleId);
+      }
+
+      // 員工自評被鎖定後，A/B/C/D 會被隱藏，畫面上沒有 input。
+      // 此時改從 g.evalInfo 既有儲存分數計算，避免總分變成 0 或空白。
+      return sumSavedSectionScores(sectionId, roleId);
+    }
+
+    function sumSavedSectionScores(sectionId, roleId) {
+      var role = getScoreRoleById(roleId);
+      if (!role || !g || !g.definitions) return 0;
+
+      var sum = 0;
+
+      (g.definitions || []).forEach(function(item) {
+        var code = item && item[2] ? String(item[2]).trim() : '';
+        if (!code || code.indexOf(sectionId) !== 0) return;
+
+        sum += numberValue(getVal(code, role.suffix));
+      });
+
+      return sum;
+    }
+
+    function getScoreRoleById(roleId) {
+      for (var i = 0; i < SCORE_ROLES.length; i++) {
+        if (SCORE_ROLES[i].id === roleId) return SCORE_ROLES[i];
+      }
+
+      return null;
+    }
+
+    function shouldShowRoleTotal(roleId) {
+      // 只要該角色已有儲存分數，或畫面上目前有可計算分數，就顯示總分。
+      if (roleHasSavedScoreById(roleId)) return true;
+
+      for (var i = 0; i < ['A', 'B', 'C'].length; i++) {
+        var sectionId = ['A', 'B', 'C'][i];
+        if (countScoreInputs(sectionId, roleId) > 0 && sumScoreInputs(sectionId, roleId) > 0) {
+          return true;
+        }
+      }
+
+      return false;
+    }
+
+    function setGrandTotal(targetId, roleId) {
+      var target = byId(targetId);
+      if (!target) return;
+
+      if (!shouldShowRoleTotal(roleId)) {
+        target.innerText = '';
+        return;
+      }
+
+      var bonus = getBonusTotalScore();
+      var baseTotal = ['A', 'B', 'C'].reduce(function(sum, sectionId) {
+        return sum + getSectionScoreForTotal(sectionId, roleId);
+      }, 0);
+      var total = baseTotal + bonus;
+
+      if (total > 100) total = 100;
+      if (total < 0) total = 0;
+
+      target.innerText = formatScoreDisplay(total);
+    }
+
+    function getSubTotal(id) { var el = byId(id); return el ? numberValue(el.innerText) : 0; }
+
+    function getVal(code, suffix) {
+      if (!g || !g.headers || !g.evalInfo) return '';
+      var idx = g.headers.indexOf(code + (suffix || ''));
+      if (idx === -1) return '';
+      var val = g.evalInfo[idx];
+      if (val === null || val === undefined || val === '-') return '';
+      return val;
+    }
+
+    function normalizeNumber(value) {
+      if (value === '' || value === null || value === undefined) return 0;
+      var n = Number(String(value).replace('+', '').replace('分', '').trim());
+      return isNaN(n) ? 0 : n;
+    }
+
+    function getBonusTotalScore() {
+      var attendanceScore = normalizeNumber(g && g.attendanceInfo ? g.attendanceInfo.score : 0);
+      var awardScore = normalizeNumber(g && g.awardInfo ? g.awardInfo.score : 0);
+      return attendanceScore + awardScore;
+    }
+
+    function formatSignedScore(value) {
+      var n = normalizeNumber(value);
+      var rounded = Math.round(n * 10) / 10;
+      return (rounded > 0 ? '+' : '') + rounded.toString();
+    }
+
+    function formatPercent(rate) {
+      if (rate === null || rate === undefined || rate === '') return '—';
+      var n = Number(rate);
+      if (isNaN(n)) return '—';
+      return (Math.round(n * 1000) / 10).toFixed(1) + '%';
+    }
+
+    function formatSignDateTime(dateObj) {
+      return dateObj.getFullYear() + '/' + pad2(dateObj.getMonth() + 1) + '/' + pad2(dateObj.getDate()) + ' ' + pad2(dateObj.getHours()) + ':' + pad2(dateObj.getMinutes()) + ':' + pad2(dateObj.getSeconds());
+    }
+
+    function splitSignDateTime(value) {
+      var text = value ? String(value).trim() : '';
+      if (!text) return { date: '', time: '' };
+      var normalized = text.replace('T', ' ').replace('上午', ' 上午 ').replace('下午', ' 下午 ').trim();
+      var parts = normalized.split(' ').filter(function(part) { return part; });
+      var dateText = '';
+      var timeText = '';
+      var periodText = '';
+      parts.forEach(function(part) {
+        if (!dateText && (part.indexOf('/') > -1 || part.indexOf('-') > -1)) dateText = part;
+        else if (part === '上午' || part === '下午') periodText = part;
+        else if (!timeText && part.indexOf(':') > -1) timeText = part;
+      });
+      if (periodText && timeText) timeText = periodText + ' ' + timeText;
+      return { date: dateText || normalized, time: timeText || '' };
+    }
+
+    function pad2(value) { value = String(value); return value.length < 2 ? '0' + value : value; }
+
+    // ==============================
+    // 7. Submit & Save / 送出與儲存
+    // ==============================
+
+    function submitAppraisal() {
+      if (!validateBeforeSubmit()) return;
+      var updates = {};
+      var now = formatSignDateTime(new Date());
+
+      document.querySelectorAll('input, textarea').forEach(function(el) {
+        if (el.disabled || !el.id) return;
+        if (el.id === 'final_pass' || el.id === 'final_fail') return;
+        var field = parseSaveField(el.id);
+        if (field) updates[field.key + field.suffix] = el.value;
+      });
+
+      appendFinalResult(updates);
+      appendAutoSelfScores(updates);
+      appendComputedBonusTotal(updates);
+      appendSignature(updates, now);
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          alert(res);
+
+          if (isSaveSuccessResponse(res)) {
+            updateLocalSubordinateStatus(g.empId, inferSubmittedStatus());
+
+            refreshSubordinateStatusListSilently(function() {
+              g = {};
+              showMenu();
+              window.scrollTo(0, 0);
+            });
+
+            return;
+          }
+
+          g = {};
+          showMenu();
+          window.scrollTo(0, 0);
+        })
+        .withFailureHandler(function(err) { alert('儲存失敗: ' + err); })
+        .processSave({ loginId: loginInfo.loginId, empId: g.empId, updates: updates, signTime: now, userRole: g.userRole });
+    }
+
+    function syncFinalDecision(choice) {
+      var passEl = byId('final_pass');
+      var failEl = byId('final_fail');
+      if (!passEl || !failEl) return;
+      if (choice === 'pass' && passEl.checked) failEl.checked = false;
+      if (choice === 'fail' && failEl.checked) passEl.checked = false;
+    }
+
+    function appendFinalResult(updates) {
+      if (!g || !(g.userRole === 'm2' || (g.userRole === 'm1' && isM1FinalStage()))) return;
+      var passEl = byId('final_pass');
+      var failEl = byId('final_fail');
+      if (passEl && passEl.checked) updates[FINAL_RESULT_HEADER] = '通過';
+      else if (failEl && failEl.checked) updates[FINAL_RESULT_HEADER] = '未通過';
+    }
+
+    function appendAutoSelfScores(updates) {
+      if (!g || g.userRole !== 'self') return;
+      (g.definitions || []).forEach(function(item) {
+        if (!isAutoScoreType(item)) return;
+        var code = item[2];
+        if (!code) return;
+        var autoScore = calculateAutoSelfScore(code, item);
+        if (autoScore === '') return;
+        updates[code + APP_FIELDS.SELF_SCORE_SUFFIX] = autoScore;
+      });
+    }
+
+    function appendComputedBonusTotal(updates) {
+      if (!shouldApplyBonusTotal()) return;
+      updates[APP_FIELDS.BONUS_TOTAL] = getBonusTotalScore();
+    }
+
+    function shouldApplyBonusTotal() {
+      return roleHasSavedScoreById('self') || roleHasSavedScoreById('m1') || roleHasSavedScoreById('m2');
+    }
+
+    function roleHasSavedScore(role) {
+      return roleHasSavedScoreById(role.id);
+    }
+
+    function roleHasSavedScoreById(roleId) {
+      var role = null;
+
+      for (var i = 0; i < SCORE_ROLES.length; i++) {
+        if (SCORE_ROLES[i].id === roleId) {
+          role = SCORE_ROLES[i];
+          break;
+        }
+      }
+
+      if (!role || !g || !g.definitions) return false;
+
+      for (var j = 0; j < g.definitions.length; j++) {
+        var item = g.definitions[j];
+        var code = item && item[2];
+        if (!code) continue;
+
+        var value = getVal(code, role.suffix);
+        if (hasMeaningfulValue(value)) return true;
+      }
+
+      return false;
+    }
+
+    function hasAnySavedScoreValue() {
+      if (!g || !g.definitions) return false;
+
+      for (var i = 0; i < g.definitions.length; i++) {
+        var item = g.definitions[i];
+        var code = item && item[2];
+        if (!code) continue;
+
+        for (var j = 0; j < SCORE_ROLES.length; j++) {
+          var value = getVal(code, SCORE_ROLES[j].suffix);
+          if (hasMeaningfulValue(value)) return true;
+        }
+      }
+
+      return false;
+    }
+
+    function validateBeforeSubmit() {
+      if (!g || !g.userRole) return true;
+
+      if (g.userRole === 'self') {
+        var selfScoreCheck = validateRequiredCurrentScores('self', '自評');
+        if (selfScoreCheck) {
+          alert(selfScoreCheck);
+          return false;
+        }
+      }
+
+      if (g.userRole === 'm1') {
+        if (!isSelfStageComplete()) {
+          alert('自評尚未完成，不能送出初評。請先等被評者完成自評簽章。');
+          return false;
+        }
+
+        var m1ScoreCheck = validateRequiredCurrentScores('m1', '初評');
+        if (m1ScoreCheck) {
+          alert(m1ScoreCheck);
+          return false;
+        }
+
+        if (isM1FinalStage() && !hasFinalDecisionSelected()) {
+          alert('此考核表由初評主管完成最終評定，請先選擇：通過或未通過。');
+          return false;
+        }
+      }
+
+      if (g.userRole === 'm2') {
+        if (!isSelfStageComplete()) {
+          alert('自評尚未完成，不能送出複評或最終評定。');
+          return false;
+        }
+
+        if (requiresM1Stage() && !isM1StageComplete()) {
+          alert('初評尚未完成，不能送出複評或最終評定。');
+          return false;
+        }
+
+        var m2ScoreCheck = validateRequiredCurrentScores('m2', '複評');
+        if (m2ScoreCheck) {
+          alert(m2ScoreCheck);
+          return false;
+        }
+
+        if (!hasFinalDecisionSelected()) {
+          alert('請先選擇最終評定：通過或未通過。');
+          return false;
+        }
+      }
+
+      return true;
+    }
+
+    function isSelfStageComplete() { return hasStageSignature(APP_FIELDS.SELF_SIGN, APP_FIELDS.SELF_TIME); }
+    function isM1StageComplete() { return hasStageSignature(APP_FIELDS.M1_SIGN, APP_FIELDS.M1_TIME); }
+    function hasStageSignature(signKey, timeKey) { return hasMeaningfulValue(getVal(signKey)) && hasMeaningfulValue(getVal(timeKey)); }
+    function hasMeaningfulValue(value) { var text = value == null ? '' : String(value).trim(); return text !== '' && text !== '-'; }
+
+    function hasFinalDecisionSelected() {
+      var passEl = byId('final_pass');
+      var failEl = byId('final_fail');
+      return !!((passEl && passEl.checked) || (failEl && failEl.checked));
+    }
+
+    function requiresM1Stage() {
+      return !!(g && g.appraisalFlow && g.appraisalFlow.requiresM1);
+    }
+
+    function isM1FinalStage() {
+      return !!(g && g.appraisalFlow && g.appraisalFlow.m1Final);
+    }
+
+    function isDirectM2Stage() {
+      return !!(g && g.appraisalFlow && g.appraisalFlow.directM2);
+    }
+
+    function hasAnyCurrentScoreValue(roleId) {
+      var selector = '.sc-A-' + roleId + ', .sc-B-' + roleId + ', .sc-C-' + roleId;
+      var inputs = document.querySelectorAll(selector);
+
+      for (var i = 0; i < inputs.length; i++) {
+        if (hasMeaningfulValue(inputs[i].value)) {
+          return true;
+        }
+      }
+
+      return false;
+    }
+
+    function validateRequiredCurrentScores(roleId, stageLabel) {
+      var selector = '.sc-A-' + roleId + ', .sc-B-' + roleId + ', .sc-C-' + roleId;
+      var inputs = document.querySelectorAll(selector);
+      var missing = [];
+
+      inputs.forEach(function(input) {
+        if (!isRequiredScoreInput(input)) {
+          return;
+        }
+
+        if (!isValidRequiredScoreValue(input.value)) {
+          missing.push(extractScoreCodeFromInputId(input.id));
+        }
+      });
+
+      if (missing.length > 0) {
+        return stageLabel + '尚有評分欄位未完成或分數低於 0.1：' + missing.join('、') + '。請完成所有評分後再送出。';
+      }
+
+      return '';
+    }
+
+    function isRequiredScoreInput(input) {
+      return input && !input.disabled && input.type !== 'checkbox';
+    }
+
+    function isValidRequiredScoreValue(value) {
+      if (!hasMeaningfulValue(value)) return false;
+      var n = Number(value);
+      return !isNaN(n) && n >= 0.1;
+    }
+
+    function extractScoreCodeFromInputId(id) {
+      return String(id || '').replace(/^(self|m1|m2)_/, '');
+    }
+
+    function parseSaveField(id) {
+      for (var i = 0; i < SAVE_FIELD_RULES.length; i++) {
+        var rule = SAVE_FIELD_RULES[i];
+        if (id.indexOf(rule.prefix) === 0) return { key: id.replace(rule.prefix, ''), suffix: rule.suffix };
+      }
+      return null;
+    }
+
+    function appendSignature(updates, now) {
+      if (g.userRole === 'self') { updates[APP_FIELDS.SELF_SIGN] = loginInfo.loginName; updates[APP_FIELDS.SELF_TIME] = now; return; }
+      if (g.userRole === 'm1') { updates[APP_FIELDS.M1_SIGN] = loginInfo.loginName; updates[APP_FIELDS.M1_TIME] = now; return; }
+      if (g.userRole === 'm2') { updates[APP_FIELDS.M2_SIGN] = loginInfo.loginName; updates[APP_FIELDS.M2_TIME] = now; }
+    }
+
+    function isSaveSuccessResponse(res) {
+      return String(res || '').indexOf('儲存成功') > -1;
+    }
+
+    function inferSubmittedStatus() {
+      if (!g || !g.userRole) return '';
+
+      if (g.userRole === 'm2') {
+        return '評核結束';
+      }
+
+      if (g.userRole === 'm1') {
+        return isM1FinalStage() ? '評核結束' : '初評結束';
+      }
+
+      if (g.userRole === 'self') {
+        return '自評結束';
+      }
+
+      return '';
+    }
+
+    function updateLocalSubordinateStatus(targetId, status) {
+      if (!status || !loginInfo) return;
+
+      var cleanTargetId = String(targetId || '').trim();
+      if (cleanTargetId && String(loginInfo.loginId || '').trim() === cleanTargetId) {
+        loginInfo.selfStatus = status;
+      }
+
+      if (!loginInfo.subordinateList) return;
+
+      for (var i = 0; i < loginInfo.subordinateList.length; i++) {
+        if (String(loginInfo.subordinateList[i].id || '').trim() === cleanTargetId) {
+          loginInfo.subordinateList[i].status = status;
+          return;
+        }
+      }
+    }
+  </script>
+</body>
+</html>
